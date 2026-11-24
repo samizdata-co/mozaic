@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedCode, hostScript } from './index.js';
+import { defineChartElements, elementCode, embedCode, hostScript } from './index.js';
 
 describe('embedCode', () => {
 	it('builds an iframe snippet and escapes attributes', () => {
@@ -17,6 +17,42 @@ describe('embedCode', () => {
 
 	it('omits the script when no script URL is given', () => {
 		expect(embedCode({ src: '/a/', title: 'A' })).not.toContain('<script');
+	});
+});
+
+describe('elementCode', () => {
+	it('builds a <mozaic-chart> snippet with a fallback link and escapes attributes', () => {
+		const code = elementCode({
+			project: 'budget',
+			chart: 'spending',
+			locale: 'ro',
+			scriptSrc: 'https://charts.example/budget/element.js?v=1&x=2',
+			title: 'Spending <rose>',
+			href: 'https://charts.example/budget/embed/spending/ro/'
+		});
+		expect(code).toBe(
+			'<mozaic-chart project="budget" chart="spending" locale="ro"><a href="https://charts.example/budget/embed/spending/ro/">Spending &lt;rose></a></mozaic-chart>\n' +
+				'<script src="https://charts.example/budget/element.js?v=1&amp;x=2" defer></script>'
+		);
+	});
+
+	it('leaves out what is not given', () => {
+		const code = elementCode({ project: 'p', chart: 'c', scriptSrc: '/element.js', title: 'C' });
+		expect(code).toContain('<mozaic-chart project="p" chart="c"></mozaic-chart>');
+		expect(code).not.toContain('locale=');
+		expect(code).not.toContain('<a ');
+	});
+
+	it('adds a theme attribute for projects with several themes', () => {
+		expect(elementCode({ project: 'p', chart: 'c', theme: 'zdg', scriptSrc: '/e.js', title: 'C' })).toContain(
+			'theme="zdg"'
+		);
+	});
+});
+
+describe('defineChartElements', () => {
+	it('does nothing on the server', () => {
+		expect(() => defineChartElements({ project: 'p', charts: [], theme: [] })).not.toThrow();
 	});
 });
 

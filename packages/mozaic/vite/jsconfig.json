@@ -1,0 +1,5 @@
+{
+	"extends": "../cli/jsconfig.json",
+	"compilerOptions": { "types": ["node"] },
+	"include": ["."]
+}

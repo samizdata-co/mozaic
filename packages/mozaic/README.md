@@ -38,9 +38,10 @@ pnpm add @samizdata/mozaic d3-scale d3-array d3-shape
 | `@samizdata/mozaic/transforms`  | `stack`, `bin`, `groupBy`, `rollup`, `indexTo`, `dodge`, `treemapLayout`, `avoidOverlap`, `hemicycleLayout`, `kernelSmooth`, `loess`                                                                |
 | `@samizdata/mozaic/styles`      | `base`, `extendTheme`, `checkTheme`, `rampSteps`, `contrastRatio` (house styles live with each brand)                                                                                               |
 | `@samizdata/mozaic/locale`      | `createLocale` (`en`, `ro`, `ru`)                                                                                                                                                                   |
-| `@samizdata/mozaic/embed`       | `Embed`, `useEmbedParams`, `embedCode`, `hostScript`, `observeHeight`                                                                                                                               |
+| `@samizdata/mozaic/embed`       | `Embed`, `useEmbedParams`, `embedCode`, `hostScript`, `observeHeight`; optional web component: `defineChartElements`, `elementCode`                                                                 |
 | `@samizdata/mozaic/export`      | `figureToSvg`, `downloadSvg`, `downloadPng`, `figureToPng`                                                                                                                                          |
 | `@samizdata/mozaic/recipes`     | `BarChart`, `ColumnChart`, `LineChart`, `ScatterChart`, `ArrowChart`, `BarDotChart`, `StackedBarChart`, `MosaicChart`, `PercentileChart`, `StripChart`, `FootprintMap`                              |
+| `@samizdata/mozaic/vite`        | `elementConfig` (Node: builds a project's web component embed, `element.js`)                                                                                                                        |
 
 ## CLI
 

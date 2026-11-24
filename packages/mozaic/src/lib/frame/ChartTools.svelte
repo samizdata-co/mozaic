@@ -48,7 +48,11 @@ chart as PNG or SVG. Hidden in print and in exports; inside `<Embed>` only the d
 	);
 
 	const figure = () => tools?.closest('.mz-chart') as HTMLElement | null;
-	const title = () => document.getElementById(chart.ids.title)?.textContent?.trim() ?? '';
+	// The chart's own root: the document, or a shadow root in the web component embed.
+	const title = () =>
+		((tools?.getRootNode() ?? document) as Document | ShadowRoot)
+			.getElementById(chart.ids.title)
+			?.textContent?.trim() ?? '';
 
 	function toggle(tool: 'table' | 'embed' | 'download') {
 		open = open === tool ? null : tool;

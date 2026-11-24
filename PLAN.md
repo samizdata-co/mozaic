@@ -491,7 +491,7 @@ The snippet to paste into WordPress or another CMS:
 
 - The chart page posts its height with `postMessage` on every resize. `embed.js` listens and sets the iframe height, checking the message origin and matching it to the iframe. The protocol is compatible with Datawrapper's, so a site that already has that listener works too.
 - `/preview` and the docs site generate the snippet automatically (a "Copy embed code" button).
-- Optional later: a **web component build** (`<mozaic-chart>`) for inline embedding where iframes are unwelcome. Shadow DOM keeps styles isolated.
+- **Web component embed** (opt-in per project, from 0.16.0): `<mozaic-chart project chart locale>` and one classic `element.js` per project, drawn in a Shadow DOM, for sites that allow scripts. The iframe stays the default. See ADR 0005.
 
 ### 8.3 Hosting
 

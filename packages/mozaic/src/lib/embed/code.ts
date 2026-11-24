@@ -20,3 +20,35 @@ export interface ChartEmbed {
 	/** The iframe's height before the script resizes it; defaults to the chart's height where it is shown. */
 	height?: number;
 }
+
+/**
+ * The HTML snippet for the web component embed (`<mozaic-chart>`), the optional alternative to the
+ * iframe for sites that allow scripts. Its children (a link to the embed page, when `href` is given)
+ * show where the script does not run.
+ */
+export function elementCode(options: {
+	/** The project's name, as registered by `defineChartElements()`. */
+	project: string;
+	/** The chart's slug. */
+	chart: string;
+	locale?: string;
+	/** A theme name, for projects that register several. */
+	theme?: string;
+	/** The project's element script (`element.js`). */
+	scriptSrc: string;
+	/** The chart's title, the text of the fallback link. */
+	title: string;
+	/** The chart's embed page, linked from the fallback for readers without JavaScript. */
+	href?: string;
+}): string {
+	const { project, chart, locale, theme, scriptSrc, title, href } = options;
+	const attrs = [`project="${attr(project)}"`, `chart="${attr(chart)}"`];
+	if (locale) attrs.push(`locale="${attr(locale)}"`);
+	if (theme) attrs.push(`theme="${attr(theme)}"`);
+	const fallback = href ? `<a href="${attr(href)}">${text(title)}</a>` : '';
+	return `<mozaic-chart ${attrs.join(' ')}>${fallback}</mozaic-chart>\n<script src="${attr(scriptSrc)}" defer></script>`;
+}
+
+function text(value: string): string {
+	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+}

@@ -29,7 +29,8 @@ export function touchHold(root: () => Element | null | undefined, clear: (event:
 			if (event.pointerType === 'touch' && !cancelled && typeof document !== 'undefined') {
 				const outside = (e: PointerEvent) => {
 					const el = root();
-					if (el && e.target instanceof Node && el.contains(e.target)) return;
+					// composedPath() sees through shadow roots (the web component embed), where e.target is the host element.
+					if (el && e.composedPath().includes(el)) return;
 					release();
 					clear(e);
 				};

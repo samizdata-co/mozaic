@@ -4,7 +4,7 @@ A chart library for the web and print, built on Svelte 5 and d3: small, composab
 
 - **Any chart.** `Chart` → `Plot` → layers → marks. Scales are d3 scales; marks, axes, legends and annotations are ordinary components you can copy and change, or replace with raw SVG.
 - **Styles and languages.** One prop switches the house style (fonts, colours, palettes: a `Theme` that lives with each outlet's brand) and the language (en, ro, ru: number and date formats, UI strings).
-- **Embeds.** Each chart prerenders to a static page that shows without JavaScript and resizes its iframe through `embed.js`.
+- **Embeds.** Each chart prerenders to a static page that shows without JavaScript and resizes its iframe through `embed.js`. Projects can also opt in to a web component (`<mozaic-chart>`) for sites that allow scripts.
 - **Print.** The same chart renders at print widths in millimetres; `mozaic export` writes SVG with editable text, vector PDF and PNG.
 - **One repo per story.** [maia](https://github.com/samizdata-co/maia) creates the project: data scripts and notebooks, plus a `charts/` folder with a preview page, embed routes and a GitHub Pages deploy workflow.
 - **Built for AI authors.** Typed props with JSDoc, `AGENTS.md`, a Claude Code skill in every project, and `llms.txt`.
