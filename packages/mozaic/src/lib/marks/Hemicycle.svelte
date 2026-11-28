@@ -169,8 +169,8 @@ whose seats cross it has a majority.
 		stroke: var(--mz-color-bg);
 	}
 	.mz-hemicycle-majority {
-		stroke: var(--mz-color-text);
-		stroke-width: 1;
+		stroke: var(--mz-color-rule);
+		stroke-width: var(--mz-stroke-rule);
 		shape-rendering: crispEdges;
 		pointer-events: none;
 	}

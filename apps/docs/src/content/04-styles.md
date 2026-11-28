@@ -47,6 +47,8 @@ Tokens become CSS custom properties on the chart's `<figure>`. Components use th
 | `--mz-size-title`, `--mz-size-subtitle`, `--mz-size-body`, `--mz-size-small`, `--mz-size-axis`   | type scale                                                |
 | `--mz-color-bg`, `--mz-color-text`, `--mz-color-muted`, `--mz-color-faint`                       | surface and text                                          |
 | `--mz-color-grid`, `--mz-grid-dash`, `--mz-color-axis`, `--mz-color-accent`, `--mz-color-border` | gridlines, axes, accent, borders                          |
+| `--mz-stroke-grid`, `--mz-stroke-axis`                                                           | gridline and axis line widths                             |
+| `--mz-color-rule`, `--mz-stroke-rule`, `--mz-rule-dash`                                          | reference lines and annotation arrows                     |
 | `--mz-color-tooltip-bg`, `--mz-shadow-floating`, `--mz-radius-floating`                          | tooltips and cards                                        |
 | `--mz-radius`                                                                                    | buttons and controls (swatches use at most 2px)           |
 | `--mz-gap`                                                                                       | spacing between header, plot and footer                   |
@@ -95,4 +97,4 @@ Before adding a categorical palette, check it for colour-blind separation, light
 
 ## Print settings
 
-`theme.print.widths` names the column widths in millimetres (`column: 55`, `double: 115`, `page: 180` by default). `theme.print.tokens` overrides tokens in print, with sizes in points. See [Print and export](../print-and-export/).
+`theme.print.widths` names the column widths in millimetres (`column: 55`, `double: 115`, `page: 180` by default). `theme.print.tokens` overrides tokens in print, with sizes in points. The base style already prints gridlines, axes, reference lines and arrows darker and heavier than on screen (see [Lines in print](../print-and-export/#lines-in-print)); a style only needs its own line tokens if its paper needs something else. See [Print and export](../print-and-export/).

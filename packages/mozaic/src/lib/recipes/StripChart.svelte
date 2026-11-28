@@ -282,9 +282,16 @@ reader needs the overall spread and a few named items, not every value.
 <style>
 	.mz-strip-grid {
 		stroke: var(--mz-color-grid);
-		stroke-width: 1;
+		stroke-width: var(--mz-stroke-grid);
 		opacity: 0.5;
 		shape-rendering: crispEdges;
+	}
+	/* Half-strength grey disappears on newsprint: the print grid colour is already soft. */
+	:global([data-mz-medium='print']) .mz-strip-grid {
+		opacity: 1;
+	}
+	.mz-strip-ref {
+		stroke-width: var(--mz-stroke-rule);
 	}
 	.mz-strip-direction {
 		fill: var(--mz-color-muted);

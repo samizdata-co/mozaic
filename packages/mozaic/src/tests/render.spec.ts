@@ -17,7 +17,7 @@ import DownloadsFixture from './fixtures/DownloadsFixture.svelte';
 import HostFontsFixture from './fixtures/HostFontsFixture.svelte';
 import PrecisionFixture from './fixtures/PrecisionFixture.svelte';
 import { gazeta, paper } from './fixtures/themes.js';
-import { contrastRatio } from '../lib/styles/index.js';
+import { contrastRatio, extendTheme } from '../lib/styles/index.js';
 
 const finite = (value: string | null) => value !== null && !/NaN|undefined/.test(value);
 
@@ -129,6 +129,20 @@ describe('Chart frame', () => {
 		expect(print.$('.mz-tooltip')).toBeNull();
 		expect(print.$('.mz-html')).toBeNull();
 		expect(print.$('figure')!.getAttribute('style')).toContain('--mz-size-axis: 6.5pt');
+	});
+
+	it('prints gridlines and rules heavier and darker than on screen, whatever the style', () => {
+		// A pale brand grid, like ZdG's, must not reach newsprint.
+		const pale = extendTheme({ name: 'pale', label: 'Pale', tokens: { '--mz-color-grid': '#cdd7ee' } });
+		const web = renderDocument(BarsFixture, { style: pale }).$('figure')!.getAttribute('style')!;
+		expect(web).toContain('--mz-color-grid: #cdd7ee');
+		expect(web).toContain('--mz-stroke-grid: 1px');
+		expect(web).toContain('--mz-color-rule: var(--mz-color-text)');
+		const print = renderDocument(BarsFixture, { style: pale, medium: 'print' }).$('figure')!.getAttribute('style')!;
+		expect(print).toContain('--mz-color-grid: #999999');
+		expect(print).toContain('--mz-stroke-grid: 0.5pt');
+		expect(print).toContain('--mz-color-rule: #000000');
+		expect(print).toContain('--mz-stroke-rule: 1pt');
 	});
 });
 

@@ -21,9 +21,11 @@ in the top padding, above the data, with the line running up to it.
 		anchor?: 'start' | 'end';
 		/** Vertical lines with the label at the end: label top in px from the top of the plot. Negative values sit in the padding above it. */
 		labelY?: number;
+		/** Dash pattern, e.g. `'6 2'`. Defaults to the style's `--mz-rule-dash` (longer, heavier dashes in print). */
 		dash?: string;
 		/** A line of round dots instead of dashes. */
 		dotted?: boolean;
+		/** Line colour. Defaults to `--mz-color-rule` (the text colour on screen, pure black in print). */
 		stroke?: string;
 		class?: string;
 	}
@@ -35,9 +37,9 @@ in the top padding, above the data, with the line running up to it.
 		labelPosition = 'end',
 		anchor = 'start',
 		labelY = 0,
-		dash = '4 3',
+		dash,
 		dotted = false,
-		stroke = 'var(--mz-color-text)',
+		stroke = 'var(--mz-color-rule)',
 		class: className = ''
 	}: Props = $props();
 
@@ -59,7 +61,7 @@ in the top padding, above the data, with the line running up to it.
 			y1={top}
 			y2={plot.height}
 			style:stroke
-			stroke-dasharray={dotted ? '0 3' : dash}
+			style:stroke-dasharray={dotted ? '0 3' : dash}
 			stroke-linecap={dotted ? 'round' : undefined}
 			class:dotted
 		/>
@@ -72,7 +74,7 @@ in the top padding, above the data, with the line running up to it.
 		{/if}
 	{/if}
 	{#if py !== undefined}
-		<line y1={py} y2={py} x2={plot.width} style:stroke stroke-dasharray={dash} />
+		<line y1={py} y2={py} x2={plot.width} style:stroke style:stroke-dasharray={dash} />
 		{#if label}
 			<text
 				x={labelPosition === 'end' ? plot.width : 0}
@@ -89,11 +91,12 @@ in the top padding, above the data, with the line running up to it.
 
 <style>
 	line {
-		stroke-width: 1;
+		stroke-width: var(--mz-stroke-rule);
+		stroke-dasharray: var(--mz-rule-dash);
 		shape-rendering: crispEdges;
 	}
 	line.dotted {
-		stroke-width: 1.5;
+		stroke-width: calc(var(--mz-stroke-rule) * 1.5);
 		shape-rendering: auto;
 	}
 	text {

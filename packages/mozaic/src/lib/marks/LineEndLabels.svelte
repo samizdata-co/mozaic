@@ -111,6 +111,6 @@ too long for the room right of the plot breaks onto two or more lines.
 	.mz-leader {
 		fill: none;
 		stroke: var(--mz-color-faint);
-		stroke-width: 1;
+		stroke-width: var(--mz-stroke-axis);
 	}
 </style>

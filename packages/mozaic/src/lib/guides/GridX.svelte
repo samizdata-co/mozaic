@@ -28,7 +28,7 @@ Vertical gridlines at the x scale's ticks. Hairline and recessive by default.
 <style>
 	.mz-grid line {
 		stroke: var(--mz-color-grid);
-		stroke-width: 1;
+		stroke-width: var(--mz-stroke-grid);
 		stroke-dasharray: var(--mz-grid-dash);
 		shape-rendering: crispEdges;
 	}

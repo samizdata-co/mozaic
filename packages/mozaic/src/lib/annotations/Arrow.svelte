@@ -42,8 +42,8 @@ when the label needs custom placement; otherwise prefer `<Callout>`.
 <style>
 	path {
 		fill: none;
-		stroke: var(--mz-color-text);
-		stroke-width: 1;
+		stroke: var(--mz-color-rule);
+		stroke-width: var(--mz-stroke-rule);
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}

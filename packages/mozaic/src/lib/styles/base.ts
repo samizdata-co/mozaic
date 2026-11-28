@@ -33,6 +33,12 @@ export const base: Theme = {
 		'--mz-color-tooltip-bg': '#ffffff',
 		'--mz-shadow-floating': '0 2px 8px rgb(0 0 0 / 0.12)',
 		'--mz-grid-dash': 'none',
+		// Line widths and the ink of reference lines and annotation arrows. Print overrides them below.
+		'--mz-stroke-grid': '1px',
+		'--mz-stroke-axis': '1px',
+		'--mz-stroke-rule': '1px',
+		'--mz-color-rule': 'var(--mz-color-text)',
+		'--mz-rule-dash': '4 3',
 		'--mz-radius': '4px',
 		'--mz-radius-floating': '4px',
 		'--mz-gap': '0.75rem'
@@ -73,7 +79,16 @@ export const base: Theme = {
 			'--mz-size-body': '7.5pt',
 			'--mz-size-small': '6.5pt',
 			'--mz-size-axis': '6.5pt',
-			'--mz-gap': '2mm'
+			'--mz-gap': '2mm',
+			// Newsprint screens tints into dots and prints dark greys in four inks, so thin pale or
+			// near-black lines break up. Print gridlines in a mid grey and rules in pure black, a little heavier.
+			'--mz-color-grid': '#999999',
+			'--mz-color-axis': '#666666',
+			'--mz-color-rule': '#000000',
+			'--mz-stroke-grid': '0.5pt',
+			'--mz-stroke-axis': '0.5pt',
+			'--mz-stroke-rule': '1pt',
+			'--mz-rule-dash': '4pt 2pt'
 		}
 	}
 };

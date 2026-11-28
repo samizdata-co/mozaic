@@ -118,6 +118,7 @@ inside the chart.
 	}
 	.mz-axis line {
 		stroke: var(--mz-color-axis);
+		stroke-width: var(--mz-stroke-axis);
 		shape-rendering: crispEdges;
 	}
 	.mz-axis-label {

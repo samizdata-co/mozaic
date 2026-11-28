@@ -82,8 +82,8 @@ Pass `color` (the target's series colour) to colour the text and arrow.
 <style>
 	.mz-callout-arrow {
 		fill: none;
-		stroke: var(--mz-color-text);
-		stroke-width: 1;
+		stroke: var(--mz-color-rule);
+		stroke-width: var(--mz-stroke-rule);
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
