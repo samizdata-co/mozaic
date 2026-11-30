@@ -32,6 +32,8 @@ the rest, on the right.
 		font-size: var(--mz-size-small);
 		line-height: 1.4;
 		color: var(--mz-color-muted);
+		/* No word alone on the last line of a note or source. */
+		text-wrap: pretty;
 	}
 	.mz-footer > :global(*) {
 		grid-column: 1 / -1;

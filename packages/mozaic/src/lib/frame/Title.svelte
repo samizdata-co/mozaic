@@ -26,5 +26,7 @@ The chart headline. Its id labels the chart's SVG for screen readers.
 		line-height: var(--mz-line-title);
 		letter-spacing: var(--mz-tracking-title);
 		color: var(--mz-color-text);
+		/* Lines of even length, so no word sits alone on the last one, at any width. */
+		text-wrap: balance;
 	}
 </style>
