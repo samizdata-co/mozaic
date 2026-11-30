@@ -1,5 +1,15 @@
 # @samizdata/mozaic
 
+## 0.19.0
+
+### Minor Changes
+
+- 25c6f61: `elementCode()` takes an `image` (and `alt`): the `<mozaic-chart>` fallback shows a picture of the chart, such as `web.png` from `mozaic export`, where the script doesn't run (RSS readers, newsletters, apps).
+
+### Patch Changes
+
+- c992f37: Titles wrap into lines of even length (`text-wrap: balance`), and subtitles, notes and sources don't leave a word alone on their last line (`text-wrap: pretty`).
+
 ## 0.18.0
 
 ### Minor Changes
