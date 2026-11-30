@@ -109,7 +109,7 @@ label (from `format` or a band domain) breaks it into lines, centred on the tick
 	.mz-axis line {
 		stroke: var(--mz-color-axis);
 		stroke-width: var(--mz-stroke-axis);
-		shape-rendering: crispEdges;
+		shape-rendering: var(--mz-line-rendering);
 	}
 	.mz-axis-label {
 		font-family: var(--mz-font-label);

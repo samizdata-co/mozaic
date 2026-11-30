@@ -30,8 +30,9 @@ Print mode therefore replaces the style's line tokens with ones that survive the
 | `--mz-color-axis`, `--mz-stroke-axis` | style's axis, 1 px | `#666666`, 0.5 pt             |
 | `--mz-color-rule`, `--mz-stroke-rule` | text colour, 1 px  | `#000000`, 1 pt               |
 | `--mz-rule-dash`                      | `4 3`              | `4pt 2pt`                     |
+| `--mz-line-rendering`                 | `crispEdges`       | `auto`                        |
 
-Rules are reference lines (`RefLine`, quadrant lines in `ScatterChart`) and annotation arrows (`Arrow`, `Callout`). Grids use the grid tokens, axis lines and tick marks the axis tokens. A style can set different values in `theme.print.tokens`, for better paper or a press that needs heavier lines.
+Rules are reference lines (`RefLine`, quadrant lines in `ScatterChart`) and annotation arrows (`Arrow`, `Callout`). Grids use the grid tokens, axis lines and tick marks the axis tokens. `--mz-line-rendering` is the `shape-rendering` of gridlines, axes and rules: on screens they snap to whole pixels, but in print they must not, because Chrome's PDF output draws crisp-edged strokes thinner than a pixel as hairlines, whatever their width. A style can set different values in `theme.print.tokens`, for better paper or a press that needs heavier lines.
 
 Keep lines that must be seen in grey or black rather than a colour tint. If lines still break up, ask the production desk how they convert the RGB PDF: pure black should go to the black plate only.
 

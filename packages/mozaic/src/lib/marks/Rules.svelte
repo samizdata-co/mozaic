@@ -41,6 +41,6 @@ at each `y` value. Typically the zero line.
 
 <style>
 	.mz-rules line {
-		shape-rendering: crispEdges;
+		shape-rendering: var(--mz-line-rendering);
 	}
 </style>

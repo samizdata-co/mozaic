@@ -37,21 +37,22 @@ A style can name a web-font stylesheet (`theme.fonts.stylesheet`). `<Chart>` add
 
 Tokens become CSS custom properties on the chart's `<figure>`. Components use them as `var(--mz-…)`:
 
-| Token                                                                                            | Use                                                       |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| `--mz-font-title`, `--mz-weight-title`, `--mz-line-title`, `--mz-tracking-title`                 | chart title                                               |
-| `--mz-font-body`                                                                                 | text, axes, tooltips                                      |
-| `--mz-font-label`, `--mz-weight-label`, `--mz-label-transform`, `--mz-label-tracking`            | labels: "Source:", legend and facet titles, table headers |
-| `--mz-control-transform`, `--mz-control-tracking`                                                | button text                                               |
-| `--mz-weight-strong`                                                                             | emphasised data text (end labels, values)                 |
-| `--mz-size-title`, `--mz-size-subtitle`, `--mz-size-body`, `--mz-size-small`, `--mz-size-axis`   | type scale                                                |
-| `--mz-color-bg`, `--mz-color-text`, `--mz-color-muted`, `--mz-color-faint`                       | surface and text                                          |
-| `--mz-color-grid`, `--mz-grid-dash`, `--mz-color-axis`, `--mz-color-accent`, `--mz-color-border` | gridlines, axes, accent, borders                          |
-| `--mz-stroke-grid`, `--mz-stroke-axis`                                                           | gridline and axis line widths                             |
-| `--mz-color-rule`, `--mz-stroke-rule`, `--mz-rule-dash`                                          | reference lines and annotation arrows                     |
-| `--mz-color-tooltip-bg`, `--mz-shadow-floating`, `--mz-radius-floating`                          | tooltips and cards                                        |
-| `--mz-radius`                                                                                    | buttons and controls (swatches use at most 2px)           |
-| `--mz-gap`                                                                                       | spacing between header, plot and footer                   |
+| Token                                                                                            | Use                                                                            |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `--mz-font-title`, `--mz-weight-title`, `--mz-line-title`, `--mz-tracking-title`                 | chart title                                                                    |
+| `--mz-font-body`                                                                                 | text, axes, tooltips                                                           |
+| `--mz-font-label`, `--mz-weight-label`, `--mz-label-transform`, `--mz-label-tracking`            | labels: "Source:", legend and facet titles, table headers                      |
+| `--mz-control-transform`, `--mz-control-tracking`                                                | button text                                                                    |
+| `--mz-weight-strong`                                                                             | emphasised data text (end labels, values)                                      |
+| `--mz-size-title`, `--mz-size-subtitle`, `--mz-size-body`, `--mz-size-small`, `--mz-size-axis`   | type scale                                                                     |
+| `--mz-color-bg`, `--mz-color-text`, `--mz-color-muted`, `--mz-color-faint`                       | surface and text                                                               |
+| `--mz-color-grid`, `--mz-grid-dash`, `--mz-color-axis`, `--mz-color-accent`, `--mz-color-border` | gridlines, axes, accent, borders                                               |
+| `--mz-stroke-grid`, `--mz-stroke-axis`                                                           | gridline and axis line widths                                                  |
+| `--mz-line-rendering`                                                                            | `shape-rendering` of gridlines, axes and rules (`crispEdges`; `auto` in print) |
+| `--mz-color-rule`, `--mz-stroke-rule`, `--mz-rule-dash`                                          | reference lines and annotation arrows                                          |
+| `--mz-color-tooltip-bg`, `--mz-shadow-floating`, `--mz-radius-floating`                          | tooltips and cards                                                             |
+| `--mz-radius`                                                                                    | buttons and controls (swatches use at most 2px)                                |
+| `--mz-gap`                                                                                       | spacing between header, plot and footer                                        |
 
 ## Palettes
 

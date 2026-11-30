@@ -39,6 +39,8 @@ export const base: Theme = {
 		'--mz-stroke-rule': '1px',
 		'--mz-color-rule': 'var(--mz-color-text)',
 		'--mz-rule-dash': '4 3',
+		// Hairlines snapped to whole pixels on screens. Print turns it off (below).
+		'--mz-line-rendering': 'crispEdges',
 		'--mz-radius': '4px',
 		'--mz-radius-floating': '4px',
 		'--mz-gap': '0.75rem'
@@ -88,7 +90,10 @@ export const base: Theme = {
 			'--mz-stroke-grid': '0.5pt',
 			'--mz-stroke-axis': '0.5pt',
 			'--mz-stroke-rule': '1pt',
-			'--mz-rule-dash': '4pt 2pt'
+			'--mz-rule-dash': '4pt 2pt',
+			// Chrome's PDF output draws crisp-edged strokes thinner than a pixel as hairlines (about
+			// 0.12 pt), whatever their width: the 0.5 pt gridlines and axes would vanish on paper.
+			'--mz-line-rendering': 'auto'
 		}
 	}
 };

@@ -93,7 +93,7 @@ in the top padding, above the data, with the line running up to it.
 	line {
 		stroke-width: var(--mz-stroke-rule);
 		stroke-dasharray: var(--mz-rule-dash);
-		shape-rendering: crispEdges;
+		shape-rendering: var(--mz-line-rendering);
 	}
 	line.dotted {
 		stroke-width: calc(var(--mz-stroke-rule) * 1.5);

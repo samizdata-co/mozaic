@@ -171,7 +171,7 @@ whose seats cross it has a majority.
 	.mz-hemicycle-majority {
 		stroke: var(--mz-color-rule);
 		stroke-width: var(--mz-stroke-rule);
-		shape-rendering: crispEdges;
+		shape-rendering: var(--mz-line-rendering);
 		pointer-events: none;
 	}
 	.mz-hemicycle-label {
