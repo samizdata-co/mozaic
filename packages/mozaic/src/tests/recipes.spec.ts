@@ -4,6 +4,7 @@ import {
 	ArrowChart,
 	BarChart,
 	BarDotChart,
+	BarPanelsChart,
 	ColumnChart,
 	LineChart,
 	MosaicChart,
@@ -38,6 +39,69 @@ describe('recipes', () => {
 		expect($('.mz-chart-tools .mz-tool')!.getAttribute('aria-label')).toBe('Embed');
 		expect($$('.mz-axis-y text').map((t) => t.textContent?.trim())).toEqual(['Chișinău', 'Bălți', 'Cahul']);
 		expect($$('.mz-text text').map((t) => t.textContent?.trim())).toContain('30');
+	});
+
+	it('BarPanelsChart: one panel per measure, rows labelled once and ordered by `sort`', () => {
+		const data = [
+			{ name: 'Chișinău', price: 4.58, kwh: 1376 },
+			{ name: 'București', price: 6.1, kwh: 2803 },
+			{ name: 'Berlin', price: 17.9, kwh: 6476 }
+		];
+		type D = (typeof data)[number];
+		const { $$ } = renderDocument(BarPanelsChart, {
+			data,
+			label: (d: D) => d.name,
+			panels: [
+				{ title: 'Price', value: (d: D) => d.price, unit: 'lei/kWh' },
+				{ title: 'kWh per wage', value: (d: D) => d.kwh }
+			],
+			sort: (a: D, b: D) => b.kwh - a.kwh,
+			flag: (d: D) => (d.name === 'Chișinău' ? MD : d.name === 'București' ? RO : null),
+			source: 'Src',
+			width: 600
+		});
+		expect($$('.mz-bar-panel')).toHaveLength(2);
+		expect($$('.mz-bar-panel-title').map((t) => t.textContent)).toEqual(['Price', 'kWh per wage']);
+		expect($$('.mz-bar-panel .mz-bars path')).toHaveLength(6);
+		// Wide: the row labels only on the first panel.
+		expect($$('.mz-axis-y')).toHaveLength(1);
+		expect($$('.mz-axis-y text').map((t) => t.textContent?.trim())).toEqual(['Berlin', 'București', 'Chișinău']);
+		expect($$('.mz-text text').map((t) => t.textContent?.trim())).toContain('6,476');
+	});
+
+	it('BarPanelsChart: stacked on small screens, every panel has its row labels', () => {
+		type D = (typeof rows)[number];
+		const { $$ } = renderDocument(BarPanelsChart, {
+			data: rows,
+			label: (d: D) => d.name,
+			panels: [
+				{ title: 'A', value: (d: D) => d.value },
+				{ title: 'B', value: (d: D) => d.value * 2 }
+			],
+			width: 320
+		});
+		expect($$('.mz-axis-y')).toHaveLength(2);
+		// In print the text is smaller: at the same width the panels stay side by side.
+		const print = renderDocument(BarPanelsChart, {
+			data: rows,
+			label: (d: D) => d.name,
+			panels: [
+				{ title: 'A', value: (d: D) => d.value },
+				{ title: 'B', value: (d: D) => d.value * 2 }
+			],
+			medium: 'print',
+			width: 320
+		});
+		expect(print.$$('.mz-axis-y')).toHaveLength(1);
+		expect(print.$$('.mz-bar-panels-wide')).toHaveLength(1);
+		expect($$('.mz-axis-y text').map((t) => t.textContent?.trim())).toEqual([
+			'Chișinău',
+			'Bălți',
+			'Cahul',
+			'Chișinău',
+			'Bălți',
+			'Cahul'
+		]);
 	});
 
 	it('BarChart: a range gets a lighter bar to the high end and a "low–high" label', () => {

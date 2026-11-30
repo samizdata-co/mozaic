@@ -4,6 +4,8 @@ export { default as LineChart } from './LineChart.svelte';
 export { default as ScatterChart } from './ScatterChart.svelte';
 export { default as ArrowChart } from './ArrowChart.svelte';
 export { default as BarDotChart } from './BarDotChart.svelte';
+export { default as BarPanelsChart } from './BarPanelsChart.svelte';
+export type { BarPanel } from './BarPanelsChart.svelte';
 export { default as StackedBarChart } from './StackedBarChart.svelte';
 export { default as MosaicChart } from './MosaicChart.svelte';
 export { default as PercentileChart } from './PercentileChart.svelte';
@@ -19,6 +21,7 @@ export const recipes = [
 	'ScatterChart',
 	'ArrowChart',
 	'BarDotChart',
+	'BarPanelsChart',
 	'StackedBarChart',
 	'MosaicChart',
 	'PercentileChart',
