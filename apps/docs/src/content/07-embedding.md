@@ -80,7 +80,7 @@ The chart renders straight into the page, inside its own Shadow DOM:
 - **One script per project.** Several charts from the same project share it, and its fonts load once.
 - **The page's CSS stays out.** Inherited styles stop at the element (`:host { all: initial }`), and the page can't select anything inside it. Only the element's own box (margins, width) takes the page's styles.
 - **`rem` is the reader's, not the page's.** In a shadow root, `rem` would be the host page's root font size (often 10px). The element build rewrites component CSS and theme tokens to use `--mz-rem` instead, which is set to the reader's default font size, so text is the size it is in the iframe.
-- **Fallback.** The element's children (a link to the iframe page in the snippet above) show until the script runs, and stay when it doesn't: no JavaScript, a blocked script, or an unknown `chart`.
+- **Fallback.** The element's children (a link to the iframe page in the snippet above) show until the script runs, and stay when it doesn't: no JavaScript, a blocked script, an unknown `chart`, or a place that strips scripts (RSS readers, newsletters, news apps). Give `elementCode()` an `image` and the link shows a picture of the chart instead of its title (see below).
 
 What it costs:
 
@@ -118,6 +118,17 @@ export default defineConfig(elementConfig({ outDir: 'build' })); // the adapter'
 ```
 
 This writes `element.js` next to `embed.js`: one classic script (not a module, so host pages need no CORS headers) with the project's charts, Svelte and mozaic, and each component's CSS injected into the chart's shadow root. Deploy it with the rest of the build. `elementCode({ project, chart, locale, scriptSrc, title, href })` from `@samizdata/mozaic/embed` generates the snippet.
+
+### An image fallback
+
+`elementCode({ …, href, image, alt })` puts an image of the chart inside the link, so readers whose page drops the script see the chart, not just its title. `mozaic export` makes one for every chart and language (`web.png`, 640 px wide). To publish them with the site, export into the build before you deploy:
+
+```bash
+pnpm build
+pnpm exec mozaic export build --out build/exports --formats png
+```
+
+and pass ``image: `${baseUrl}exports/${slug}/${style}-${locale}/web.png` ``. Set `alt` to the chart's `alt` text, which describes the data; it defaults to the title. Export again whenever the chart or its data changes, or the fallback shows the old version.
 
 ### The element
 

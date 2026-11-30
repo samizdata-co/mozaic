@@ -43,6 +43,24 @@ describe('elementCode', () => {
 		expect(code).not.toContain('<a ');
 	});
 
+	it('shows an image of the chart in the fallback, linked to the embed page', () => {
+		const code = elementCode({
+			project: 'p',
+			chart: 'c',
+			scriptSrc: '/e.js',
+			title: 'C',
+			href: '/embed/c/ro/',
+			image: '/exports/c/web.png',
+			alt: 'Bar chart: "a" > b'
+		});
+		expect(code).toContain(
+			'<a href="/embed/c/ro/"><img src="/exports/c/web.png" alt="Bar chart: &quot;a&quot; > b" loading="lazy" style="display:block;width:100%;height:auto;"></a>'
+		);
+		expect(elementCode({ project: 'p', chart: 'c', scriptSrc: '/e.js', title: 'C', image: '/i.png' })).toContain(
+			'<mozaic-chart project="p" chart="c"><img src="/i.png" alt="C" '
+		);
+	});
+
 	it('adds a theme attribute for projects with several themes', () => {
 		expect(elementCode({ project: 'p', chart: 'c', theme: 'zdg', scriptSrc: '/e.js', title: 'C' })).toContain(
 			'theme="zdg"'

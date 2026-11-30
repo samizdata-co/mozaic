@@ -23,8 +23,9 @@ export interface ChartEmbed {
 
 /**
  * The HTML snippet for the web component embed (`<mozaic-chart>`), the optional alternative to the
- * iframe for sites that allow scripts. Its children (a link to the embed page, when `href` is given)
- * show where the script does not run.
+ * iframe for sites that allow scripts. Its children (an image of the chart and a link to the embed
+ * page, when `image` and `href` are given) show until the script runs, and where it does not: no
+ * JavaScript, RSS readers, newsletters, apps.
  */
 export function elementCode(options: {
 	/** The project's name, as registered by `defineChartElements()`. */
@@ -40,12 +41,19 @@ export function elementCode(options: {
 	title: string;
 	/** The chart's embed page, linked from the fallback for readers without JavaScript. */
 	href?: string;
+	/** An image of the chart (`web.png` from `mozaic export`), shown in the fallback instead of the title. */
+	image?: string;
+	/** The image's alt text: the chart's `alt`. Defaults to `title`. */
+	alt?: string;
 }): string {
-	const { project, chart, locale, theme, scriptSrc, title, href } = options;
+	const { project, chart, locale, theme, scriptSrc, title, href, image, alt = title } = options;
 	const attrs = [`project="${attr(project)}"`, `chart="${attr(chart)}"`];
 	if (locale) attrs.push(`locale="${attr(locale)}"`);
 	if (theme) attrs.push(`theme="${attr(theme)}"`);
-	const fallback = href ? `<a href="${attr(href)}">${text(title)}</a>` : '';
+	const content = image
+		? `<img src="${attr(image)}" alt="${attr(alt)}" loading="lazy" style="display:block;width:100%;height:auto;">`
+		: text(title);
+	const fallback = href ? `<a href="${attr(href)}">${content}</a>` : image ? content : '';
 	return `<mozaic-chart ${attrs.join(' ')}>${fallback}</mozaic-chart>\n<script src="${attr(scriptSrc)}" defer></script>`;
 }
 
