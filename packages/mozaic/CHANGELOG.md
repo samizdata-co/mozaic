@@ -1,5 +1,15 @@
 # @samizdata/mozaic
 
+## 0.18.0
+
+### Minor Changes
+
+- 6cd2dbd: `BarPanelsChart` recipe: panels of horizontal bars side by side, one per measure, each with its own scale and title, with the rows labelled once on the left (and stacked panels, each labelled, on small screens). For a price next to what a wage buys, votes next to seats.
+
+### Patch Changes
+
+- de9138e: Print gridlines, axes and rules at their set width. They used `shape-rendering: crispEdges`, and Chrome's PDF output draws crisp-edged strokes thinner than a pixel as hairlines (about 0.12 pt), so the 0.5 pt print gridlines and axes from 0.17.0 came out thinner than before. The new `--mz-line-rendering` token is `crispEdges` on screens and `auto` in print.
+
 ## 0.17.0
 
 ### Minor Changes
