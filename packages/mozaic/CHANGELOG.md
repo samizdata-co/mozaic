@@ -1,5 +1,18 @@
 # @samizdata/mozaic
 
+## 0.20.0
+
+### Minor Changes
+
+- 43a40a2: `PercentileChart`: two new props.
+
+  - `controls`: a snippet drawn before the number box, for your own controls (a menu that switches the groups shown, say). Hidden in print, like the number box and slider. Projects that ejected the recipe only to add a menu can go back to the stock one.
+  - `unit`: the unit written after the last labelled tick of the x axis, the "you" label, the slider's spoken value and the dot tooltips ("12,000 lei"), and after the number box unless `inputSuffix` says otherwise. Leave it out when `format` already writes the unit.
+
+### Patch Changes
+
+- 6e3b453: No more "ResizeObserver loop completed with undelivered notifications" errors when a chart changes width. `Chart` and `Plot` watched their own box for the width, and that box changes height when the width changes (titles re-wrap, the plot resizes), so the browser had a notice it couldn't deliver in the same frame. They now measure an empty, zero-height probe inside them instead. `.mz-chart` is now `position: relative`.
+
 ## 0.19.0
 
 ### Minor Changes
