@@ -65,4 +65,4 @@ Read `PLAN.md` for the design, `docs/adr/` for decisions and `apps/docs/src/cont
 - `pnpm check` · `pnpm test` · `pnpm lint` · `pnpm format`
 - `pnpm build` (the docs site, then its web component bundle `build/element.js`) then `pnpm test:e2e` (Playwright, axe; `e2e/element.e2e.ts` tests `<mozaic-chart>` on a page with hostile CSS) and `pnpm export`
 - Add a changeset (`.changeset/<name>.md`) with every change to `@samizdata/mozaic` (the only published package; the CLI ships inside it).
-- To release to npm, follow the `release` skill (`.claude/skills/release/SKILL.md`): check, `pnpm release` (versions and CHANGELOGs), commit `Release X.Y.Z`, `pnpm release:publish` in the user's terminal (npm 2FA), push `main` and the tag by name, then update and release maia (`../maia`).
+- To release to npm, follow the `release` skill (`.claude/skills/release/SKILL.md`): check, `pnpm release` (versions and CHANGELOGs), commit `Release X.Y.Z`, `pnpm release:publish` in the user's terminal (npm 2FA), push `main` and the tag by name. maia projects follow mozaic's `latest`, so a release needs no maia change unless it changes what a chart project needs.

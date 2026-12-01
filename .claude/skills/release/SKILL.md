@@ -1,6 +1,6 @@
 ---
 name: release
-description: How to release mozaic to npm — write changesets, check, version, commit, publish @samizdata/mozaic (library and mozaic CLI) with pnpm (the user approves once with a passkey), push the commit and tag, and bring the new version into maia. Use whenever there are unreleased changes to packages/mozaic and the user wants them on npm, or asks to release, publish, ship, cut a version, bump the version or tag — even if they don't say "npm". Also use when adding a changeset after a library change.
+description: How to release mozaic to npm — write changesets, check, version, commit, publish @samizdata/mozaic (library and mozaic CLI) with pnpm (the user approves once with a passkey), push the commit and tag, and port any template changes into maia. Use whenever there are unreleased changes to packages/mozaic and the user wants them on npm, or asks to release, publish, ship, cut a version, bump the version or tag — even if they don't say "npm". Also use when adding a changeset after a library change.
 ---
 
 # Releasing mozaic
@@ -103,13 +103,12 @@ git push origin "@samizdata/mozaic@X.Y.Z"
 git ls-remote --tags origin | grep "@X.Y.Z"
 ```
 
-## 7. Bring the release into maia
+## 7. Bring template changes into maia
 
-Projects are created by maia (`samizdata-co/maia`, checked out in `../maia`), which pins the mozaic version. After every release:
+Projects are created by maia (`samizdata-co/maia`, checked out in `../maia`). Its charts ask for mozaic's `latest` (exempt from pnpm's minimum release age), and Copier's tasks run `pnpm update @samizdata/mozaic` on every copy and update, so there is no version to bump: new and updated projects get the release as soon as npm lists it. Only:
 
-- Set `mozaic_version` in `../maia/copier.yml` to `X.Y.Z`. maia's `test_mozaic_version_matches_mozaic` fails until you do.
 - If the release changes what a chart project needs (the example chart, embed routes, `vite.config.ts`, conventions in the chart `AGENTS.md` or the `mozaic-chart` skill, a new recipe the skill should name), port it into maia's `template/{% if charts == 'mozaic' %}charts{% endif %}/` and `.claude/skills/mozaic-chart/`.
-- Release maia with its own `release-template` skill (`../maia/.claude/skills/release-template/SKILL.md`): minor for a mozaic minor, patch for a mozaic patch with no template changes. That skill also covers generating a project and building its `charts/` before tagging.
+- Then release maia with its own `release-template` skill (`../maia/.claude/skills/release-template/SKILL.md`), which also covers generating a project and building its `charts/` before tagging. A release with no template changes needs no maia release.
 
 If `../maia` has uncommitted work that isn't yours, don't commit it: ask, or work in a separate `git worktree`.
 
