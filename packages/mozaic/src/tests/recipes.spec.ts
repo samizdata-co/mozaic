@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createRawSnippet } from 'svelte';
 import { renderDocument } from './dom.js';
 import {
 	ArrowChart,
@@ -584,6 +585,41 @@ describe('recipes', () => {
 		expect($('.mz-percentile-you-label')!.textContent).toBe('40');
 		expect($$('.mz-percentile-readout').map((t) => t.textContent)).toEqual(['>75%', '50%']);
 		expect($('.mz-percentile-controls')).toBeNull();
+	});
+
+	it('PercentileChart: extra controls before the number box, and a unit on the axis, label and tooltips', () => {
+		const groups = [
+			{
+				name: 'Teachers',
+				points: [
+					{ p: 25, value: 8000 },
+					{ p: 50, value: 11000 },
+					{ p: 75, value: 16000 }
+				]
+			}
+		];
+		type G = (typeof groups)[number];
+		const controls = createRawSnippet(() => ({ render: () => '<select class="sector"><option>All</option></select>' }));
+		const props = {
+			data: groups,
+			label: (d: G) => d.name,
+			percentiles: (d: G) => d.points,
+			value: 12000,
+			unit: 'lei',
+			controls,
+			width: 500
+		};
+		const { $, $$ } = renderDocument(PercentileChart, props);
+		const children = [...$('.mz-percentile-controls')!.children];
+		expect(children[0].matches('select.sector')).toBe(true);
+		expect(children.findIndex((c) => c.matches('.mz-percentile-input'))).toBeGreaterThan(0);
+		expect($('.mz-percentile-field')!.textContent).toContain('lei');
+		expect($('.mz-percentile-you-label')!.textContent).toBe('12,000 lei');
+		const ticks = $$('.mz-axis-x .mz-tick text').map((t) => t.textContent?.trim());
+		expect(ticks.at(-1)).toMatch(/ lei$/);
+		expect(ticks.filter((t) => t?.includes('lei'))).toHaveLength(1);
+		expect($$('.mz-percentile-row circle title').map((t) => t.textContent)).toContain('Teachers, P25: 8,000 lei');
+		expect(renderDocument(PercentileChart, { ...props, medium: 'print' }).$('select.sector')).toBeNull();
 	});
 
 	it('FootprintMap: oldest footprint faintest, labels on the map, key only when needed', () => {

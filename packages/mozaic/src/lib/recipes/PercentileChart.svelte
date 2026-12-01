@@ -7,7 +7,9 @@ reader's value, and the reader's estimated percentile in each group at the
 right. Readers set the value with a number box, a slider, or by clicking or
 dragging on the strips. Percentiles are interpolated linearly between the
 published points (see `percentileRank` in `@samizdata/mozaic/transforms`).
-In print the controls are hidden and the chart shows the starting value.
+Add your own controls before the number box (a menu to switch groups, say)
+with the `controls` snippet. In print the controls are hidden and the chart
+shows the starting value.
 Use it as is, or run `mozaic eject PercentileChart` to copy this file into
 your project and change anything.
 -->
@@ -39,9 +41,11 @@ your project and change anything.
 		highlight?: (d: T) => boolean;
 		/** Label of the number box (e.g. "Your salary"). Also its accessible name. */
 		inputLabel?: string;
-		/** Text before and after the number box (e.g. "£", "a year"). */
+		/** Text before and after the number box (e.g. "£", "a year"). `inputSuffix` defaults to `unit`. */
 		inputPrefix?: string;
 		inputSuffix?: string;
+		/** Unit after the last labelled tick of the x axis, the "you" label and the dot tooltips (e.g. "lei"). Leave it out when `format` already writes the unit. */
+		unit?: string;
 		/** Slider step and rounding for clicks on the plot; defaults to a round step of about 1% of the range. */
 		step?: number;
 		/** Slider range; defaults to the x domain. */
@@ -85,6 +89,8 @@ your project and change anything.
 		rowHeight?: number;
 		/** Extra SVG drawn on top (annotations); receives the plot context. */
 		annotations?: Snippet<[PlotContext]>;
+		/** Extra controls (e.g. a menu that switches the groups shown), drawn before the number box. Hidden in print, like the other controls. */
+		controls?: Snippet;
 	}
 
 	let {
@@ -96,6 +102,7 @@ your project and change anything.
 		inputLabel,
 		inputPrefix,
 		inputSuffix,
+		unit,
 		step,
 		min: minValue,
 		max: maxValue,
@@ -122,7 +129,8 @@ your project and change anything.
 		color,
 		domain,
 		rowHeight = 52,
-		annotations
+		annotations,
+		controls
 	}: Props = $props();
 
 	const has = (v: Maybe): v is number => v !== null && v !== undefined && Number.isFinite(v);
@@ -174,7 +182,10 @@ your project and change anything.
 		const rank = ranks[groups.indexOf(primary)];
 		return rank ? summary(rank, primary.d, current) : '';
 	});
-	const you = $derived(typeof youLabel === 'function' ? youLabel(fmt(current)) : (youLabel ?? fmt(current)));
+	/** A value with its unit, for the "you" label and tooltips. */
+	const withUnit = $derived((n: number) => (unit ? `${fmt(n)} ${unit}` : fmt(n)));
+	const suffix = $derived(inputSuffix ?? unit);
+	const you = $derived(typeof youLabel === 'function' ? youLabel(withUnit(current)) : (youLabel ?? withUnit(current)));
 
 	const stripColor = $derived(
 		(g: (typeof groups)[number]) =>
@@ -223,6 +234,7 @@ your project and change anything.
 		{#if subtitle}<Subtitle>{subtitle}</Subtitle>{/if}
 		{#if medium !== 'print'}
 			<div class="mz-percentile-controls">
+				{@render controls?.()}
 				<label class="mz-percentile-input" for="{uid}-value">
 					{#if inputLabel}<span class="mz-percentile-input-label">{inputLabel}</span>{/if}
 					<span class="mz-percentile-field">
@@ -238,7 +250,7 @@ your project and change anything.
 							aria-label={inputLabel ? undefined : you}
 							oninput={(e) => set(e.currentTarget.valueAsNumber)}
 						/>
-						{#if inputSuffix}<span aria-hidden="true">{inputSuffix}</span>{/if}
+						{#if suffix}<span aria-hidden="true">{suffix}</span>{/if}
 					</span>
 				</label>
 				<input
@@ -249,7 +261,7 @@ your project and change anything.
 					step={roundStep}
 					value={clamp(current)}
 					aria-label={inputLabel ?? you}
-					aria-valuetext={fmt(current)}
+					aria-valuetext={withUnit(current)}
 					oninput={(e) => set(e.currentTarget.valueAsNumber)}
 				/>
 			</div>
@@ -271,7 +283,7 @@ your project and change anything.
 			{@const anchor = px > plot.width * 0.8 ? 'end' : px < plot.width * 0.2 ? 'start' : 'middle'}
 			<Svg>
 				<GridX ticks={4} />
-				<AxisX ticks={4} format={tickFormat ?? fmt} />
+				<AxisX ticks={4} format={tickFormat ?? fmt} {unit} />
 				<PointerArea onmove={({ x: p, event }) => fromPointer(plot, p, event)} />
 				<!-- Above the plot, in the right-hand column (clear of the "you" label, which stays over the plot area). -->
 				{#each headingLines as line, i (i)}
@@ -315,7 +327,7 @@ your project and change anything.
 						{/if}
 						{#each g.points.filter((q) => q.p !== 50) as q (q.p)}
 							<circle cx={plot.x(q.value)} cy={stripY} r="3" fill={c}>
-								<title>{g.name}, {percentileLabel(q.p)}: {fmt(q.value)}</title>
+								<title>{g.name}, {percentileLabel(q.p)}: {withUnit(q.value)}</title>
 							</circle>
 						{/each}
 						{#if has(g.median)}
@@ -327,7 +339,7 @@ your project and change anything.
 								stroke={theme.tokens['--mz-color-bg']}
 								stroke-width="1.5"
 							>
-								<title>{g.name}, {medianLabel ?? percentileLabel(50)}: {fmt(g.median)}</title>
+								<title>{g.name}, {medianLabel ?? percentileLabel(50)}: {withUnit(g.median)}</title>
 							</circle>
 						{/if}
 						<text class="mz-percentile-readout" x={plot.width + right} y={stripY} dy="0.35em" text-anchor="end"
