@@ -186,15 +186,25 @@ ranged scales directly (e.g. to position a tooltip):
 
 <div
 	class="mz-plot {className}"
-	bind:clientWidth={measuredWidth}
 	style:width={fixedWidth != null ? `${fixedWidth}px` : undefined}
 	style:height={measured ? `${fullHeight}px` : undefined}
 	style:aspect-ratio={measured ? undefined : `${fullWidth} / ${fullHeight}`}
 >
 	{@render children?.(context)}
+	<!-- Measure the width on a probe that has no height, not on the plot: the plot sets its own height
+	     from its width, and watching it would set off a ResizeObserver loop. -->
+	<div class="mz-width-probe" aria-hidden="true" data-mz-export="exclude" bind:clientWidth={measuredWidth}></div>
 </div>
 
 <style>
+	.mz-width-probe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 0;
+		pointer-events: none;
+	}
 	.mz-plot {
 		position: relative;
 		width: 100%;

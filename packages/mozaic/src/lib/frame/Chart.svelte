@@ -117,15 +117,18 @@ a map or a table.
 		medium === 'print' ? ({ ...theme.tokens, ...theme.print.tokens } as Theme['tokens']) : theme.tokens
 	)}
 	style:width={fixedWidth != null ? `${fixedWidth}px` : undefined}
-	bind:clientWidth={measuredWidth}
 >
 	{@render children?.()}
 	<ChartTools {embed} download={download ?? downloads} table={tools.table} />
 	{#if alt}<p id={ids.desc} class="mz-visually-hidden">{alt}</p>{/if}
+	<!-- Measure the width on a probe that has no height, not on the figure: the figure's height changes
+	     with its width (titles re-wrap, plots resize), and watching it would set off a ResizeObserver loop. -->
+	<div class="mz-width-probe" aria-hidden="true" data-mz-export="exclude" bind:clientWidth={measuredWidth}></div>
 </figure>
 
 <style>
 	.mz-chart {
+		position: relative;
 		box-sizing: border-box;
 		margin: 0;
 		display: flex;
@@ -136,6 +139,14 @@ a map or a table.
 		color: var(--mz-color-text);
 		background: var(--mz-color-bg);
 		font-variant-numeric: tabular-nums;
+	}
+	.mz-width-probe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 0;
+		pointer-events: none;
 	}
 	.mz-visually-hidden {
 		position: absolute;
