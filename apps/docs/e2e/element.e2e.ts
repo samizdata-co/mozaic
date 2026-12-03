@@ -98,7 +98,8 @@ test('<mozaic-chart> is interactive', async ({ page, baseURL }) => {
 	await expect(summary).toBeVisible();
 	const before = await summary.textContent();
 	const input = page.locator('.mz-percentile-field input');
-	await input.fill(String(Number(await input.inputValue()) * 2));
+	await input.fill('17300');
+	await expect(input).toHaveValue('17,300');
 	await expect(summary).not.toHaveText(before ?? '');
 	errors.check();
 });

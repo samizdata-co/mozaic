@@ -196,7 +196,7 @@ export const examples: Example[] = [
 		slug: 'pay-percentiles',
 		title: 'How do you compare? (recipe)',
 		description:
-			"The PercentileChart recipe: pay percentiles per group, a number box and slider (or a drag on the strips) for the reader's own pay, and their percentile in each group at the right.",
+			"The PercentileChart recipe: pay percentiles per group, a number box (or a drag on the strips) for the reader's own pay, and their percentile in each group at the right.",
 		tags: ['distribution', 'interactive', 'comparison', 'recipe'],
 		component: PayPercentiles,
 		source: PayPercentilesSource,

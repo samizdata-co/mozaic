@@ -3,6 +3,7 @@ import { timeFormatLocale } from 'd3-time-format';
 import { definitions, type LocaleDefinition, type LocaleStrings } from './definitions.js';
 
 export { definitions };
+export { typedNumber } from './typed-number.js';
 export type { LocaleDefinition, LocaleStrings };
 export type LocaleCode = keyof typeof definitions;
 

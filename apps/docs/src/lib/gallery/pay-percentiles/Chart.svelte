@@ -10,7 +10,7 @@
 
 	const t = $derived(messages[locale]);
 	const fmt = $derived(createLocale(locale));
-	// Starts at the nurses' median; the reader changes it with the box, the slider or the strips.
+	// Starts at the nurses' median; the reader changes it with the box or the strips.
 	let pay = $state(14900);
 </script>
 
@@ -21,8 +21,6 @@
 	highlight={(d: Row) => d.group === 'nurses'}
 	bind:value={pay}
 	step={100}
-	min={0}
-	max={40000}
 	inputLabel={t.input}
 	youLabel={(v) => `${t.you}: ${v}`}
 	readoutLabel={t.readout}
@@ -35,7 +33,6 @@
 	medianLabel={t.median}
 	middleLabel={t.middle}
 	rangeLabel={t.range}
-	percentileLabel={t.percentile}
 	{style}
 	{locale}
 	{medium}

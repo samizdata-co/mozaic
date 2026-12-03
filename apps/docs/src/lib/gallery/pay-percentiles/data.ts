@@ -24,7 +24,6 @@ export const messages: Messages<{
 	median: string;
 	middle: string;
 	range: string;
-	percentile: (p: number) => string;
 	/** Sentence for the highlighted group: inside, above or below the published range. */
 	summary: (share: string, group: string, where: 'in' | 'above' | 'below') => string;
 	groups: Record<string, string>;
@@ -41,7 +40,6 @@ export const messages: Messages<{
 		median: 'Median',
 		middle: 'Middle half',
 		range: '10th to 90th percentile',
-		percentile: (p) => `${p}th percentile`,
 		summary: (share, group, where) =>
 			where === 'below'
 				? `You are in the bottom ${share} of ${group}.`
@@ -59,7 +57,6 @@ export const messages: Messages<{
 		median: 'Mediana',
 		middle: 'Jumătatea din mijloc',
 		range: 'Percentilele 10–90',
-		percentile: (p) => `percentila ${p}`,
 		summary: (share, group, where) =>
 			where === 'below'
 				? `Sunteți printre cei mai prost plătiți ${share} dintre ${group}.`
@@ -77,7 +74,6 @@ export const messages: Messages<{
 		median: 'Медиана',
 		middle: 'Средняя половина',
 		range: '10–90-й процентили',
-		percentile: (p) => `${p}-й процентиль`,
 		summary: (share, group, where) =>
 			where === 'below'
 				? `Вы среди ${share} самых низкооплачиваемых в группе «${group}».`

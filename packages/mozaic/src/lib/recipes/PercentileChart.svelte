@@ -1,15 +1,16 @@
 <!--
 @component
 Recipe: "how do you compare?". One strip per group showing its published
-percentiles (a line across the range, a thicker band for the middle half, a
-dot per percentile and a large dot for the median), a "you" line at the
-reader's value, and the reader's estimated percentile in each group at the
-right. Readers set the value with a number box, a slider, or by clicking or
-dragging on the strips. Percentiles are interpolated linearly between the
+percentiles (a line across the range, a thicker band for the middle half and a
+dot for the median), a "you" line at the reader's value, and the reader's
+estimated percentile in each group at the right. Readers set the value with a
+number box, which groups thousands as they type, or by clicking or dragging on
+the strips. Their result (`summary`) is set large in a panel with the controls,
+its percentages underlined. Percentiles are interpolated linearly between the
 published points (see `percentileRank` in `@samizdata/mozaic/transforms`).
-Add your own controls before the number box (a menu to switch groups, say)
-with the `controls` snippet. In print the controls are hidden and the chart
-shows the starting value.
+Add your own controls after the number box (a menu to switch groups, say) with
+the `controls` snippet. In print the controls are hidden and the chart shows
+the starting value.
 Use it as is, or run `mozaic eject PercentileChart` to copy this file into
 your project and change anything.
 -->
@@ -23,7 +24,7 @@ your project and change anything.
 	import { AxisX, GridX, Legend } from '../guides/index.js';
 	import { PointerArea } from '../interactive/index.js';
 	import { percentileRank, type PercentileRank } from '../transforms/index.js';
-	import { createLocale, type LocaleCode } from '../locale/index.js';
+	import { createLocale, typedNumber, type LocaleCode } from '../locale/index.js';
 	import { base, type Medium, type Theme } from '../styles/index.js';
 
 	type Maybe = number | null | undefined;
@@ -44,27 +45,22 @@ your project and change anything.
 		/** Text before and after the number box (e.g. "£", "a year"). `inputSuffix` defaults to `unit`. */
 		inputPrefix?: string;
 		inputSuffix?: string;
-		/** Unit after the last labelled tick of the x axis, the "you" label and the dot tooltips (e.g. "lei"). Leave it out when `format` already writes the unit. */
+		/** Unit after the last labelled tick of the x axis, the "you" label and the tooltips (e.g. "lei"). Leave it out when `format` already writes the unit. */
 		unit?: string;
-		/** Slider step and rounding for clicks on the plot; defaults to a round step of about 1% of the range. */
+		/** Rounding for clicks on the plot; defaults to a round step of about 1% of the range. The number box takes decimals when the step does. */
 		step?: number;
-		/** Slider range; defaults to the x domain. */
-		min?: number;
-		max?: number;
 		/** Label of the "you" line. Defaults to the formatted value; a function gets the formatted value. */
 		youLabel?: string | ((formatted: string) => string);
 		/** Heading over the right-hand column of percentiles (e.g. "You earn more than"). */
 		readoutLabel?: string;
-		/** Text in the right-hand column; defaults to "65%", "<10%" or ">90%". */
+		/** Text in the right-hand column; defaults to "65%", "<10%" or ">90%". A `\n` starts a new line ("less than\n65%"); lines with digits are set large. */
 		readout?: (rank: PercentileRank, d: T) => string;
-		/** A sentence under the controls about the first highlighted group (e.g. "You earn more than 65% of housing officers"). Announced to screen readers as it changes. */
+		/** The reader's result, a sentence under the controls about the first highlighted group (e.g. "You earn more than 65% of housing officers"). Its percentages are underlined. Announced to screen readers as it changes. */
 		summary?: (rank: PercentileRank, d: T, value: number) => string;
 		/** Legend names for the median dot, the middle half (p25–p75) and the full published range. A legend is shown only for the names given. */
 		medianLabel?: string;
 		middleLabel?: string;
 		rangeLabel?: string;
-		/** Name of a percentile in dot tooltips; defaults to "P25". */
-		percentileLabel?: (p: number) => string;
 		style?: Theme;
 		locale?: LocaleCode;
 		medium?: Medium;
@@ -87,9 +83,11 @@ your project and change anything.
 		domain?: [number, number];
 		/** Height of each row (name and strip), px. */
 		rowHeight?: number;
+		/** Background of the panel with the controls and the summary; defaults to a tint of the grid colour. */
+		panelColor?: string;
 		/** Extra SVG drawn on top (annotations); receives the plot context. */
 		annotations?: Snippet<[PlotContext]>;
-		/** Extra controls (e.g. a menu that switches the groups shown), drawn before the number box. Hidden in print, like the other controls. */
+		/** Extra controls, drawn after the number box and styled to match it (e.g. a menu that switches the groups shown: `<label><span>Region</span><select>…</select></label>`). Hidden in print, like the number box. */
 		controls?: Snippet;
 	}
 
@@ -104,8 +102,6 @@ your project and change anything.
 		inputSuffix,
 		unit,
 		step,
-		min: minValue,
-		max: maxValue,
 		youLabel,
 		readoutLabel,
 		readout,
@@ -113,7 +109,6 @@ your project and change anything.
 		medianLabel,
 		middleLabel,
 		rangeLabel,
-		percentileLabel = (p: number) => `P${p}`,
 		style = base,
 		locale,
 		medium = 'web',
@@ -128,7 +123,8 @@ your project and change anything.
 		tickFormat,
 		color,
 		domain,
-		rowHeight = 52,
+		rowHeight = 56,
+		panelColor,
 		annotations,
 		controls
 	}: Props = $props();
@@ -156,8 +152,8 @@ your project and change anything.
 			.domain(domain ?? [min(values) ?? 0, max(values) ?? 1])
 			.nice()
 	);
-	const lo = $derived(minValue ?? x.domain()[0]);
-	const hi = $derived(maxValue ?? x.domain()[1]);
+	const lo = $derived(x.domain()[0]);
+	const hi = $derived(x.domain()[1]);
 	const roundStep = $derived(step ?? 10 ** Math.floor(Math.log10(Math.max(hi - lo, 1e-9) / 100)));
 
 	const primary = $derived(groups.find((g) => g.on) ?? groups[0]);
@@ -166,6 +162,18 @@ your project and change anything.
 	const clamp = (v: number) => Math.min(hi, Math.max(lo, v));
 	function set(v: number) {
 		if (Number.isFinite(v)) value = v;
+	}
+
+	/** The number box's text, with thousands separators. */
+	const decimals = $derived(Number.isInteger(roundStep) ? 0 : 2);
+	const boxText = $derived(numbers.format(`,.${decimals}~f`)(current));
+	function typed(event: Event & { currentTarget: HTMLInputElement }) {
+		const box = event.currentTarget;
+		const next = typedNumber(box.value, box.selectionStart ?? box.value.length, numbers, decimals);
+		box.value = next.text;
+		box.setSelectionRange(next.caret, next.caret);
+		// An emptied box keeps the last value until the reader types another.
+		if (next.value !== undefined) set(next.value);
 	}
 
 	const ranks = $derived(groups.map((g) => percentileRank(current, g.points)));
@@ -182,6 +190,8 @@ your project and change anything.
 		const rank = ranks[groups.indexOf(primary)];
 		return rank ? summary(rank, primary.d, current) : '';
 	});
+	/** The summary split so that the odd items are its percentages ("50%", "50 %"). */
+	const summaryParts = $derived(summaryText.split(/(\d+(?:[.,]\d+)?\s?%)/));
 	/** A value with its unit, for the "you" label and tooltips. */
 	const withUnit = $derived((n: number) => (unit ? `${fmt(n)} ${unit}` : fmt(n)));
 	const suffix = $derived(inputSuffix ?? unit);
@@ -191,15 +201,26 @@ your project and change anything.
 		(g: (typeof groups)[number]) =>
 			color?.(g.d) ?? (g.on ? theme.palettes.semantic.highlight : theme.palettes.semantic.neutral)
 	);
-	const legendColor = $derived(primary ? stripColor(primary) : theme.palettes.semantic.highlight);
+	/** The legend explains the shapes, which are the same for every group, so it takes no group's colour. */
+	const legendColor = $derived(theme.palettes.semantic.neutral);
+	/** Opacity of the middle-half band, also in the legend. */
+	const bandOpacity = 0.4;
+	/** A colour thinned with the background, as plain rgb(): vector editors can't read CSS `color-mix()` in exported SVGs. */
+	const tint = $derived((color: string, amount: number) =>
+		scaleLinear<string>().range([theme.tokens['--mz-color-bg'], color])(amount)
+	);
 
 	/** The right-hand column fits the readouts; its heading wraps to the column, above the plot. */
-	const headingSize = $derived(fontSize * 0.9);
+	const headingSize = $derived(fontSize);
+	/** Percentages are set large (as in the CSS below); words ("Above median") are not, so the column stays narrow. */
+	const isNumber = (text: string) => /\d/.test(text);
 	const column = $derived(
 		Math.max(
-			...readouts.map((t) => estimateTextWidth(t, fontSize)),
+			...readouts
+				.flatMap((t) => t.split('\n'))
+				.map((t) => estimateTextWidth(t, isNumber(t) ? fontSize * 1.5 : fontSize)),
 			...(readoutLabel ?? '').split(/\s+/).map((w) => estimateTextWidth(w, headingSize)),
-			readoutLabel ? Math.min(estimateTextWidth(readoutLabel, headingSize), 64) : 0,
+			readoutLabel ? Math.min(estimateTextWidth(readoutLabel, headingSize), 72) : 0,
 			0
 		)
 	);
@@ -218,8 +239,22 @@ your project and change anything.
 	const top = $derived(20 + Math.max(0, headingLines.length - 1) * lineHeight);
 	const y = $derived(scaleBand<string>().domain(groups.map((g) => g.name)));
 	/** Baselines inside a row: the name, then the strip under it. */
-	const nameY = $derived(fontSize + 2);
+	const nameY = $derived(fontSize + 4);
 	const stripY = $derived(Math.max(nameY + 18, rowHeight * 0.66));
+	/** Each readout's lines, stacked around the strip's height. */
+	const readoutLines = $derived(
+		readouts.map((readout) => {
+			const lines = readout.split('\n').map((text) => {
+				const number = isNumber(text);
+				return { text, number, height: fontSize * (number ? 1.5 : 1) * 1.1 };
+			});
+			let y = stripY - lines.reduce((sum, line) => sum + line.height, 0) / 2;
+			return lines.map((line) => {
+				y += line.height;
+				return { ...line, y: y - line.height / 2 };
+			});
+		})
+	);
 
 	function fromPointer(plot: PlotContext, px: number, event: PointerEvent) {
 		if (event.type !== 'pointerdown' && event.buttons === 0) return;
@@ -228,49 +263,49 @@ your project and change anything.
 	}
 </script>
 
+{#snippet result()}
+	{#if summaryText}
+		<p class="mz-percentile-summary" aria-live="polite" aria-atomic="true">
+			{#each summaryParts as part, i (i)}{#if i % 2}<strong>{part}</strong>{:else}{part}{/if}{/each}
+		</p>
+	{/if}
+{/snippet}
+
 <Chart {style} {locale} {medium} {width} {alt} {embed}>
 	<Header>
 		{#if title}<Title>{title}</Title>{/if}
 		{#if subtitle}<Subtitle>{subtitle}</Subtitle>{/if}
 		{#if medium !== 'print'}
-			<div class="mz-percentile-controls">
-				{@render controls?.()}
-				<label class="mz-percentile-input" for="{uid}-value">
-					{#if inputLabel}<span class="mz-percentile-input-label">{inputLabel}</span>{/if}
-					<span class="mz-percentile-field">
-						{#if inputPrefix}<span aria-hidden="true">{inputPrefix}</span>{/if}
-						<input
-							id="{uid}-value"
-							type="number"
-							inputmode="decimal"
-							min={lo}
-							max={hi}
-							step="any"
-							value={current}
-							aria-label={inputLabel ? undefined : you}
-							oninput={(e) => set(e.currentTarget.valueAsNumber)}
-						/>
-						{#if suffix}<span aria-hidden="true">{suffix}</span>{/if}
-					</span>
-				</label>
-				<input
-					class="mz-percentile-slider"
-					type="range"
-					min={lo}
-					max={hi}
-					step={roundStep}
-					value={clamp(current)}
-					aria-label={inputLabel ?? you}
-					aria-valuetext={withUnit(current)}
-					oninput={(e) => set(e.currentTarget.valueAsNumber)}
-				/>
+			<div class="mz-percentile-panel" style:background={panelColor ?? tint(theme.tokens['--mz-color-grid'], 0.35)}>
+				<div class="mz-percentile-controls" data-mz-export="exclude">
+					<label for="{uid}-value">
+						{#if inputLabel}<span>{inputLabel}</span>{/if}
+						<span class="mz-percentile-field">
+							{#if inputPrefix}<span aria-hidden="true">{inputPrefix}</span>{/if}
+							<input
+								id="{uid}-value"
+								type="text"
+								inputmode={decimals ? 'decimal' : 'numeric'}
+								autocomplete="off"
+								value={boxText}
+								aria-label={inputLabel ? undefined : you}
+								oninput={typed}
+								onblur={(e) => (e.currentTarget.value = boxText)}
+							/>
+							{#if suffix}<span aria-hidden="true">{suffix}</span>{/if}
+						</span>
+					</label>
+					{@render controls?.()}
+				</div>
+				{@render result()}
 			</div>
+		{:else}
+			{@render result()}
 		{/if}
-		{#if summaryText}<p class="mz-percentile-summary" aria-live="polite">{summaryText}</p>{/if}
 		{#if medianLabel || middleLabel || rangeLabel}
 			<div class="mz-percentile-legend">
 				{#if medianLabel}<Legend shape="circle" items={[{ label: medianLabel, color: legendColor }]} />{/if}
-				{#if middleLabel}<Legend items={[{ label: middleLabel, color: legendColor }]} />{/if}
+				{#if middleLabel}<Legend items={[{ label: middleLabel, color: tint(legendColor, bandOpacity) }]} />{/if}
 				{#if rangeLabel}<Legend shape="line" items={[{ label: rangeLabel, color: legendColor }]} />{/if}
 			</div>
 		{/if}
@@ -278,13 +313,12 @@ your project and change anything.
 
 	<Plot {x} {y} height={groups.length * rowHeight} padding={{ left: 4, right, top, bottom: 24 }}>
 		{#snippet children(plot)}
-			{@const yx = clamp(current)}
-			{@const px = plot.x(Math.min(x.domain()[1], Math.max(x.domain()[0], yx))) ?? 0}
+			{@const px = plot.x(clamp(current)) ?? 0}
 			{@const anchor = px > plot.width * 0.8 ? 'end' : px < plot.width * 0.2 ? 'start' : 'middle'}
 			<Svg>
 				<GridX ticks={4} />
 				<AxisX ticks={4} format={tickFormat ?? fmt} {unit} />
-				<PointerArea onmove={({ x: p, event }) => fromPointer(plot, p, event)} />
+				<PointerArea class="mz-percentile-drag" onmove={({ x: p, event }) => fromPointer(plot, p, event)} />
 				<!-- Above the plot, in the right-hand column (clear of the "you" label, which stays over the plot area). -->
 				{#each headingLines as line, i (i)}
 					<text
@@ -321,15 +355,12 @@ your project and change anything.
 								y1={stripY}
 								y2={stripY}
 								stroke={c}
-								stroke-width="10"
-								stroke-opacity="0.35"
-							/>
+								stroke-width="14"
+								stroke-opacity={bandOpacity}
+							>
+								<title>{g.name}, {middleLabel ?? 'P25–P75'}: {fmt(g.q1)}–{withUnit(g.q3)}</title>
+							</line>
 						{/if}
-						{#each g.points.filter((q) => q.p !== 50) as q (q.p)}
-							<circle cx={plot.x(q.value)} cy={stripY} r="3" fill={c}>
-								<title>{g.name}, {percentileLabel(q.p)}: {withUnit(q.value)}</title>
-							</circle>
-						{/each}
 						{#if has(g.median)}
 							<circle
 								cx={plot.x(g.median)}
@@ -339,12 +370,19 @@ your project and change anything.
 								stroke={theme.tokens['--mz-color-bg']}
 								stroke-width="1.5"
 							>
-								<title>{g.name}, {medianLabel ?? percentileLabel(50)}: {withUnit(g.median)}</title>
+								<title>{g.name}, {medianLabel ?? 'P50'}: {withUnit(g.median)}</title>
 							</circle>
 						{/if}
-						<text class="mz-percentile-readout" x={plot.width + right} y={stripY} dy="0.35em" text-anchor="end"
-							>{readouts[i]}</text
-						>
+						{#each readoutLines[i] ?? [] as line, j (j)}
+							<text
+								class="mz-percentile-readout"
+								class:number={line.number}
+								x={plot.width + right}
+								y={line.y}
+								dy="0.35em"
+								text-anchor="end">{line.text}</text
+							>
+						{/each}
 					</g>
 				{/each}
 				<text class="mz-percentile-you-label" x={px} y={-8} text-anchor={anchor}>{you}</text>
@@ -362,68 +400,98 @@ your project and change anything.
 </Chart>
 
 <style>
-	.mz-percentile-controls {
+	.mz-percentile-panel {
+		container-type: inline-size;
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1rem;
+		flex-direction: column;
+		gap: 1rem;
+		margin-block: 0.5rem;
+		padding: 1rem;
+		/* Not --mz-radius, which is a pill in some styles. */
+		border-radius: var(--mz-radius-floating);
+	}
+	.mz-percentile-controls {
+		display: grid;
+		grid-template-columns: minmax(0, 11rem) minmax(0, 18rem);
+		align-items: end;
+		gap: 0.75rem 1rem;
+	}
+	/* `:global` also covers the labels and menus in the `controls` snippet, so every field looks the same. */
+	.mz-percentile-controls :global(label) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
 		font-family: var(--mz-font-label);
 		font-size: var(--mz-size-small);
-	}
-	.mz-percentile-input {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: var(--mz-color-text);
-	}
-	.mz-percentile-input-label {
 		font-weight: var(--mz-weight-label);
+		line-height: 1.2;
 		text-transform: var(--mz-label-transform);
 		letter-spacing: var(--mz-label-tracking);
+		color: var(--mz-color-text);
 	}
-	.mz-percentile-field {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		padding: 0.2rem 0.5rem;
+	.mz-percentile-field,
+	.mz-percentile-controls :global(select) {
+		box-sizing: border-box;
+		width: 100%;
+		height: 2.75rem;
+		padding: 0 0.75rem;
 		border: 1px solid var(--mz-color-axis);
 		border-radius: var(--mz-radius);
 		background: var(--mz-color-bg);
+		color: var(--mz-color-text);
+		font-family: var(--mz-font-body);
+		/* At least 16px: below that, iOS zooms the page when the field is focused. */
+		font-size: max(16px, var(--mz-size-body));
+		font-weight: var(--mz-weight-strong);
+		letter-spacing: normal;
+		text-transform: none;
 	}
-	.mz-percentile-field:focus-within {
+	.mz-percentile-field {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.mz-percentile-field:focus-within,
+	.mz-percentile-controls :global(select:focus-visible) {
 		outline: 2px solid var(--mz-color-accent);
 		outline-offset: 1px;
 	}
 	.mz-percentile-field input {
-		width: 7ch;
+		flex: 1;
+		min-width: 0;
+		width: 100%;
 		border: 0;
 		padding: 0;
 		background: transparent;
-		color: var(--mz-color-text);
+		color: inherit;
 		font: inherit;
-		font-size: var(--mz-size-body);
-		font-weight: var(--mz-weight-strong);
 		font-variant-numeric: tabular-nums;
 		outline: none;
-		appearance: textfield;
-		-moz-appearance: textfield;
 	}
-	.mz-percentile-field input::-webkit-inner-spin-button,
-	.mz-percentile-field input::-webkit-outer-spin-button {
-		-webkit-appearance: none;
-		margin: 0;
+	@container (max-width: 32rem) {
+		.mz-percentile-controls {
+			grid-template-columns: minmax(8rem, 2fr) minmax(0, 3fr);
+		}
 	}
-	.mz-percentile-slider {
-		flex: 1 1 10rem;
-		min-width: 8rem;
-		max-width: 22rem;
-		accent-color: var(--mz-color-accent);
-	}
+	/* The reader's result: the text they came for. */
 	.mz-percentile-summary {
 		margin: 0;
-		font-family: var(--mz-font-body);
-		font-size: var(--mz-size-body);
+		font-family: var(--mz-font-title);
+		font-size: var(--mz-size-subtitle);
+		font-weight: var(--mz-weight-title);
+		line-height: 1.25;
+		letter-spacing: var(--mz-tracking-title);
 		color: var(--mz-color-text);
+		text-wrap: balance;
+	}
+	.mz-percentile-panel .mz-percentile-summary {
+		font-size: clamp(1.25rem, 4.5cqi, 1.75rem);
+	}
+	.mz-percentile-summary strong {
+		font-weight: inherit;
+		text-decoration: underline 0.1em var(--mz-color-accent);
+		text-underline-offset: 0.15em;
 	}
 	.mz-percentile-legend {
 		display: flex;
@@ -438,8 +506,12 @@ your project and change anything.
 		font-size: var(--mz-size-axis);
 		fill: var(--mz-color-text);
 	}
+	.mz-percentile-name {
+		font-size: calc(var(--mz-size-axis) * 1.15);
+	}
 	.on .mz-percentile-name,
 	.mz-percentile-readout,
+	.mz-percentile-heading,
 	.mz-percentile-you-label {
 		font-weight: var(--mz-weight-strong);
 	}
@@ -453,13 +525,15 @@ your project and change anything.
 	.mz-percentile-readout {
 		font-variant-numeric: tabular-nums;
 	}
-	.mz-percentile-heading {
-		fill: var(--mz-color-muted);
-		font-size: calc(var(--mz-size-axis) * 0.9);
+	.mz-percentile-readout.number {
+		font-size: calc(var(--mz-size-axis) * 1.5);
 	}
 	.mz-percentile-you {
 		stroke: var(--mz-color-text);
 		stroke-width: 1.5;
 		pointer-events: none;
+	}
+	:global(.mz-percentile-drag) {
+		cursor: ew-resize;
 	}
 </style>

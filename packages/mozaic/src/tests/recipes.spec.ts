@@ -548,10 +548,11 @@ describe('recipes', () => {
 		// 37,000 is halfway from the median to p75 (62.5%) and 85% of the way from p10 to the median (44%).
 		expect($$('.mz-percentile-readout').map((t) => t.textContent)).toEqual(['63%', '44%']);
 		expect($('.mz-percentile-summary')!.textContent).toBe('More than 63% of Housing officers');
+		expect($$('.mz-percentile-summary strong').map((t) => t.textContent)).toEqual(['63%']);
 		expect($('.mz-percentile-you-label')!.textContent).toBe('37,000');
 		expect($('.mz-percentile-heading')!.textContent).toBe('More than');
 		expect($$('.mz-percentile-row.on')).toHaveLength(1);
-		expect($('.mz-percentile-controls input[type=number]')!.getAttribute('value')).toBe('37000');
+		expect($('.mz-percentile-controls input')!.getAttribute('value')).toBe('37,000');
 	});
 
 	it('PercentileChart: starts at the highlighted median, flags values off the range, hides controls in print', () => {
@@ -587,7 +588,7 @@ describe('recipes', () => {
 		expect($('.mz-percentile-controls')).toBeNull();
 	});
 
-	it('PercentileChart: extra controls before the number box, and a unit on the axis, label and tooltips', () => {
+	it('PercentileChart: extra controls after the number box, and a unit on the axis, label and tooltips', () => {
 		const groups = [
 			{
 				name: 'Teachers',
@@ -611,15 +612,39 @@ describe('recipes', () => {
 		};
 		const { $, $$ } = renderDocument(PercentileChart, props);
 		const children = [...$('.mz-percentile-controls')!.children];
-		expect(children[0].matches('select.sector')).toBe(true);
-		expect(children.findIndex((c) => c.matches('.mz-percentile-input'))).toBeGreaterThan(0);
+		expect(children[0].querySelector('.mz-percentile-field')).not.toBeNull();
+		expect(children[1].matches('select.sector')).toBe(true);
 		expect($('.mz-percentile-field')!.textContent).toContain('lei');
 		expect($('.mz-percentile-you-label')!.textContent).toBe('12,000 lei');
 		const ticks = $$('.mz-axis-x .mz-tick text').map((t) => t.textContent?.trim());
 		expect(ticks.at(-1)).toMatch(/ lei$/);
 		expect(ticks.filter((t) => t?.includes('lei'))).toHaveLength(1);
-		expect($$('.mz-percentile-row circle title').map((t) => t.textContent)).toContain('Teachers, P25: 8,000 lei');
+		expect($$('.mz-percentile-row title').map((t) => t.textContent)).toEqual([
+			'Teachers, P25–P75: 8,000–16,000 lei',
+			'Teachers, P50: 11,000 lei'
+		]);
 		expect(renderDocument(PercentileChart, { ...props, medium: 'print' }).$('select.sector')).toBeNull();
+	});
+
+	it('PercentileChart: readouts over two lines, with only the number large', () => {
+		const points = [
+			{ p: 25, value: 10 },
+			{ p: 50, value: 20 }
+		];
+		const { $, $$ } = renderDocument(PercentileChart, {
+			data: ['A'],
+			label: (d: string) => d,
+			percentiles: () => points,
+			value: 10,
+			readout: () => 'less than\n75%',
+			panelColor: '#edf8fc',
+			width: 400
+		});
+		expect($$('.mz-percentile-readout').map((t) => t.textContent)).toEqual(['less than', '75%']);
+		expect($$('.mz-percentile-readout.number').map((t) => t.textContent)).toEqual(['75%']);
+		const [first, second] = $$('.mz-percentile-readout').map((t) => Number(t.getAttribute('y')));
+		expect(second).toBeGreaterThan(first);
+		expect($('.mz-percentile-panel')!.getAttribute('style')).toContain('#edf8fc');
 	});
 
 	it('FootprintMap: oldest footprint faintest, labels on the map, key only when needed', () => {
