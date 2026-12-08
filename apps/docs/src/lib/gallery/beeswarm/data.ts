@@ -61,7 +61,7 @@ export const messages: Messages<{ title: string; subtitle: string; alt: string }
 	ro: {
 		title: 'Cele două mari orașe cheltuie mult mai mult pe locuitor',
 		subtitle: 'Bugetul local pe locuitor, pe raioane, lei; fiecare punct e un raion',
-		alt: 'Grafic de tip roi al bugetului local pe locuitor în 35 de raioane. Majoritatea sunt între 2.000 și 4.500 lei; Chișinăul și Bălțiul depășesc 5.000.'
+		alt: 'Grafic de tip roi al bugetului local pe locuitor în 35 de raioane. Majoritatea sunt între 2 000 și 4 500 lei; Chișinăul și Bălțiul depășesc 5 000.'
 	},
 	ru: {
 		title: 'Два крупных города тратят на жителя гораздо больше',

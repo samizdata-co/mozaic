@@ -20,7 +20,7 @@ export const messages: Messages<{ title: string; subtitle: string; alt: string; 
 		ro: {
 			title: 'Majoritatea gospodăriilor câștigă sub medie',
 			subtitle: 'Gospodăriile după venitul lunar, lei',
-			alt: 'Histogramă a venitului lunar al gospodăriilor. Majoritatea sunt între 5.000 și 12.000 lei, cu o coadă lungă de venituri mai mari.',
+			alt: 'Histogramă a venitului lunar al gospodăriilor. Majoritatea sunt între 5 000 și 12 000 lei, cu o coadă lungă de venituri mai mari.',
 			median: 'Mediana',
 			households: 'gospodării'
 		},

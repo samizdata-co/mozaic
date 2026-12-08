@@ -16,7 +16,7 @@ export interface Locale {
 	format(specifier: string): (n: number) => string;
 	/** d3-time-format specifier → formatter, using this locale's month and day names. */
 	timeFormat(specifier: string): (d: Date) => string;
-	/** 1234.5 → "1,234.5" (en) / "1.234,5" (ro) / "1 234,5" (ru). Trailing zeros removed. */
+	/** 1234.5 → "1,234.5" (en) / "1 234,5" (ro, with a no-break space) / "1 234,5" (ru). Trailing zeros removed. */
 	number: (n: number) => string;
 	/**
 	 * Exactly `digits` decimals, except that a value which rounds to a whole number at that

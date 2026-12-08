@@ -4,7 +4,7 @@ import { createLocale, multiTimeFormat } from './index.js';
 describe('createLocale', () => {
 	it('formats numbers with each locale’s separators', () => {
 		expect(createLocale('en').number(1234567.5)).toBe('1,234,567.5');
-		expect(createLocale('ro').number(1234567.5)).toBe('1.234.567,5');
+		expect(createLocale('ro').number(1234567.5)).toBe('1\u00a0234\u00a0567,5');
 		expect(createLocale('ru').number(1234567.5)).toBe('1 234 567,5');
 	});
 
@@ -14,7 +14,7 @@ describe('createLocale', () => {
 		expect(ro.money(12.3)).toBe('12,30');
 		expect(ro.money(26)).toBe('26');
 		expect(ro.money(10.999)).toBe('11');
-		expect(ro.money(3788)).toBe('3.788');
+		expect(ro.money(3788)).toBe('3\u00a0788');
 		expect(ro.money(-1.5)).toBe('−1,50');
 		expect(ro.decimals(1)(8.46)).toBe('8,5');
 		expect(ro.decimals(1)(11.03)).toBe('11');
@@ -29,7 +29,7 @@ describe('createLocale', () => {
 	});
 
 	it('formats currency in lei for Moldova', () => {
-		expect(createLocale('ro').format('$,.0f')(1500)).toBe('1.500 lei');
+		expect(createLocale('ro').format('$,.0f')(1500)).toBe('1\u00a0500 lei');
 		expect(createLocale('ru').format('$,.0f')(1500)).toBe('1 500 лей');
 	});
 

@@ -50,7 +50,7 @@ export const messages: Messages<{
 	ro: {
 		title: 'Salariile asistentelor medicale sunt mult mai strânse decât salariile în general',
 		subtitle: 'Salariul brut lunar la fiecare percentilă. Introduceți-l pe al dvs. ca să vedeți unde se situează',
-		alt: 'Benzi cu percentilele salariale pentru asistente medicale, profesori și toți angajații. Jumătatea din mijloc a asistentelor câștigă între 13.400 și 16.600 pe lună; a tuturor angajaților, între 8.700 și 17.300.',
+		alt: 'Benzi cu percentilele salariale pentru asistente medicale, profesori și toți angajații. Jumătatea din mijloc a asistentelor câștigă între 13 400 și 16 600 pe lună; a tuturor angajaților, între 8 700 și 17 300.',
 		input: 'Salariul dvs. lunar',
 		you: 'Dvs.',
 		readout: 'Câștigați mai mult decât',

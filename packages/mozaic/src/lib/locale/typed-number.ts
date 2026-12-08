@@ -3,7 +3,7 @@ import type { Locale } from './index.js';
 /**
  * Group the thousands of a number while it is being typed: pass a text box's value and caret position
  * after each `input` event, write `text` and `caret` back, and use `value` (undefined while the box is
- * empty). Reads and writes the locale's own separators ("12,600.5" in English, "12.600,5" in Romanian).
+ * empty). Reads and writes the locale's own separators ("12,600.5" in English, "12 600,5" in Romanian).
  * Anything but digits is dropped, and so are decimals past `decimals` (0: whole numbers only).
  *
  * ```ts

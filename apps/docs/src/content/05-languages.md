@@ -12,19 +12,19 @@ Built-in locales: `en` (en-GB), `ro` (ro-MD) and `ru` (ru-MD). In `ro` and `ru` 
 
 ```ts
 const fmt = createLocale('ro');
-fmt.number(1234.5); // "1.234,5"
+fmt.number(1234.5); // "1 234,5"
 fmt.percent(0.125); // "13%"
 fmt.signedPercent(-0.05); // "−5%"
-fmt.format('$,.0f')(1500); // "1.500 lei"
+fmt.format('$,.0f')(1500); // "1 500 lei"
 fmt.timeFormat('%B %Y')(date); // "martie 2024"
 ```
 
 |              | en          | ro          | ru          |
 | ------------ | ----------- | ----------- | ----------- |
-| 1234567.5    | 1,234,567.5 | 1.234.567,5 | 1 234 567,5 |
+| 1234567.5    | 1,234,567.5 | 1 234 567,5 | 1 234 567,5 |
 | Source label | Source      | Sursa       | Источник    |
 
-Minus signs are true minus signs (−), not hyphens.
+Romanian groups thousands with a no-break space, so a number never breaks across lines; Russian with an ordinary space. Minus signs are true minus signs (−), not hyphens.
 
 ## Translating chart text
 

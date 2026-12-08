@@ -30,7 +30,8 @@ export interface LocaleDefinition {
 	strings: LocaleStrings;
 }
 
-// Moldova-oriented locales: currency is the Moldovan leu in ro and ru.
+// Moldova-oriented locales: currency is the Moldovan leu in ro and ru. ro groups thousands with a
+// no-break space ("12 600"), so a number never breaks across lines.
 export const definitions = {
 	en: {
 		lang: 'en-GB',
@@ -79,7 +80,7 @@ export const definitions = {
 	},
 	ro: {
 		lang: 'ro-MD',
-		number: { decimal: ',', thousands: '.', grouping: [3], currency: ['', ' lei'], minus: '−' },
+		number: { decimal: ',', thousands: ' ', grouping: [3], currency: ['', ' lei'], minus: '−' },
 		time: {
 			dateTime: '%A, %e %B %Y, %X',
 			date: '%d.%m.%Y',

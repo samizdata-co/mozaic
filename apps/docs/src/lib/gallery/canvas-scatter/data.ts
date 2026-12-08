@@ -20,8 +20,8 @@ export const messages: Messages<{ title: string; subtitle: string; alt: string; 
 	},
 	ro: {
 		title: 'Două grupuri, două pante diferite',
-		subtitle: '5.000 de puncte desenate pe un strat canvas, cu axe SVG',
-		alt: 'Grafic de dispersie cu 5.000 de puncte în două grupuri suprapuse, cu pante diferite.',
+		subtitle: '5 000 de puncte desenate pe un strat canvas, cu axe SVG',
+		alt: 'Grafic de dispersie cu 5 000 de puncte în două grupuri suprapuse, cu pante diferite.',
 		groups: ['Grupul A', 'Grupul B']
 	},
 	ru: {

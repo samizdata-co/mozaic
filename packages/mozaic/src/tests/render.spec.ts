@@ -71,7 +71,7 @@ describe('Chart frame', () => {
 				.$$('.mz-axis-x text')
 				.map((t) => t.textContent?.trim());
 		expect(ticks('en')).toContain('1,000');
-		expect(ticks('ro')).toContain('1.000');
+		expect(ticks('ro')).toContain('1\u00a0000');
 		expect(ticks('ru')).toContain('1 000');
 	});
 
@@ -363,7 +363,7 @@ describe('guides', () => {
 
 	it('draws a colour ramp with locale-formatted ticks', () => {
 		expect($$('.mz-color-ramp stop').length).toBeGreaterThan(10);
-		expect($$('.mz-color-ramp text').map((t) => t.textContent)).toContain('1.000');
+		expect($$('.mz-color-ramp text').map((t) => t.textContent)).toContain('1\u00a0000');
 	});
 
 	it('draws size legend circles and inline keys', () => {
@@ -384,7 +384,7 @@ describe('Table and data access', () => {
 	});
 
 	it('formats numbers per locale and renders cell types', () => {
-		expect(table.textContent).toContain('1.200');
+		expect(table.textContent).toContain('1\u00a0200');
 		expect(table.textContent).toContain('30,5');
 		expect(table.querySelectorAll('.mz-cell-bar')).toHaveLength(3);
 		expect(table.querySelectorAll('.mz-sparkline')).toHaveLength(3);
