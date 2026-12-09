@@ -13,7 +13,8 @@ import {
 	ScatterChart,
 	StackedBarChart,
 	StripChart,
-	FootprintMap
+	FootprintMap,
+	SankeyChart
 } from '../lib/recipes/index.js';
 import { geoConicConformal } from 'd3-geo';
 import { EL, MD, RO } from '../lib/flags/index.js';
@@ -691,5 +692,39 @@ describe('recipes', () => {
 		const unlabelled = renderDocument(FootprintMap, { ...props, labelAt: undefined, width: 300 });
 		expect(unlabelled.$('.mz-footprint-key')!.classList.contains('mz-footprint-key-always')).toBe(true);
 		expect(unlabelled.$('.mz-footprint-key')!.textContent).toContain('1940');
+	});
+
+	it('SankeyChart: one node per column value, bands split by the last column, labels with totals', () => {
+		const flows = [
+			{ who: 'Judges', said: 'pass', now: 'passed', n: 30 },
+			{ who: 'Judges', said: 'fail', now: 'failed', n: 20 },
+			{ who: 'Judges', said: 'fail', now: 'passed', n: 2 },
+			{ who: 'Prosecutors', said: 'pass', now: 'passed', n: 10 },
+			{ who: 'Prosecutors', said: 'fail', now: 'failed', n: 8 }
+		];
+		type F = (typeof flows)[number];
+		const { $, $$ } = renderDocument(SankeyChart, {
+			data: flows,
+			stages: [
+				{ value: (d: F) => d.who, label: 'Who' },
+				{ value: (d: F) => d.said, label: 'Commission', order: ['pass', 'fail'] },
+				{ value: (d: F) => d.now, label: 'Now', order: ['passed', 'failed'] }
+			],
+			value: (d: F) => d.n,
+			color: (k: string) => (k === 'passed' ? '#1f77b4' : '#d62728'),
+			unit: 'people',
+			title: 'Sankey title',
+			source: 'Src',
+			width: 600
+		});
+		expect($('.mz-title')!.textContent).toBe('Sankey title');
+		expect($$('.mz-sankey-node rect')).toHaveLength(6);
+		expect($$('.mz-sankey-stages text').map((t) => t.textContent?.trim())).toEqual(['Who', 'Commission', 'Now']);
+		// Judges→fail is split into a failed and a passed band: 5 bands into the middle column, 3 out of it.
+		expect($$('.mz-sankey-links path')).toHaveLength(8);
+		const labels = $$('.mz-sankey-node text').map((t) => t.textContent?.replace(/\s+/g, ' ').trim());
+		expect(labels).toContain('Judges 52');
+		expect(labels).toContain('passed 42');
+		expect($$('.mz-sankey-links path')[0].getAttribute('aria-label')).toMatch(/people$/);
 	});
 });

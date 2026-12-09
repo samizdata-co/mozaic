@@ -12,6 +12,8 @@ export { default as PercentileChart } from './PercentileChart.svelte';
 export { default as StripChart } from './StripChart.svelte';
 export { default as FootprintMap } from './FootprintMap.svelte';
 export type { FootprintPlace } from './FootprintMap.svelte';
+export { default as SankeyChart } from './SankeyChart.svelte';
+export type { SankeyStage } from './SankeyChart.svelte';
 
 /** Recipe names accepted by `mozaic eject`. */
 export const recipes = [
@@ -26,5 +28,6 @@ export const recipes = [
 	'MosaicChart',
 	'PercentileChart',
 	'StripChart',
-	'FootprintMap'
+	'FootprintMap',
+	'SankeyChart'
 ] as const;

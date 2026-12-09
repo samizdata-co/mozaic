@@ -15,3 +15,11 @@ export {
 } from './smooth.js';
 export { percentileRank, type PercentilePoint, type PercentileRank } from './percentile.js';
 export { contourPoints, type ContourArea, type ContourPointsOptions } from './contour.js';
+export {
+	sankeyLayout,
+	sankeyLinkPath,
+	type SankeyLayout,
+	type SankeyLink,
+	type SankeyNode,
+	type SankeyOptions
+} from './sankey.js';
