@@ -15,6 +15,8 @@ export default defineConfig({
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
 			adapter: adapter(),
+			// GitHub Pages serves the site at /mozaic/ (set in .github/workflows/ci.yml).
+			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` },
 			prerender: {
 				// Endpoints not linked from any page.
 				entries: ['*', '/embed/manifest.json', '/embed.js', '/llms.txt']

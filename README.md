@@ -75,6 +75,8 @@ pnpm test:e2e     # Playwright end-to-end and accessibility tests (after build)
 pnpm export       # export every docs embed to SVG/PDF/PNG
 ```
 
+The docs site is at https://samizdata-co.github.io/mozaic/, deployed by CI from `main`.
+
 See [AGENTS.md](AGENTS.md) for conventions, [PLAN.md](PLAN.md) for the design, and [docs/adr](docs/adr) for decisions. The written guides are in [apps/docs/src/content](apps/docs/src/content).
 
 > mozaic ships only the neutral `base` style. House styles live with each outlet's brand: SAMIZDATA in `samizdata-co/brand` and Ziarul de Gardă in `ziaruldegarda/brand` (both in `datavis/mozaic/`), Plebiscit.md in its own repository. The docs site shows copies of the first two. [maia](https://github.com/samizdata-co/maia) creates analysis projects with an outlet's style. All example data is synthetic.

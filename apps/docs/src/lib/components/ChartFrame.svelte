@@ -6,6 +6,7 @@
 	import { styles } from '../styles';
 	import type { Example } from '../gallery/types';
 	import { settings } from '../settings.svelte';
+	import { link } from '../link';
 
 	let { example, controls = true }: { example: Example; controls?: boolean } = $props();
 
@@ -18,7 +19,7 @@
 	const fixedWidth = $derived(medium === 'print' ? Math.round(mm(theme.print.widths[printWidth] ?? 115)) : undefined);
 	const embedPath = $derived(`embed/${example.slug}/${settings.style}/${settings.locale}/`);
 	const origin = $derived(typeof location === 'undefined' ? '' : location.origin);
-	const base = $derived(typeof document === 'undefined' ? '/' : new URL(document.baseURI).pathname);
+	const base = link('/');
 </script>
 
 {#if controls}
