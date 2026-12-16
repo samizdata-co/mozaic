@@ -108,7 +108,7 @@ git ls-remote --tags origin | grep "@X.Y.Z"
 Projects are created by maia (`samizdata-co/maia`, checked out in `../maia`). Its charts ask for mozaic's `latest` (exempt from pnpm's minimum release age), and Copier's tasks run `pnpm update @samizdata/mozaic` on every copy and update, so there is no version to bump: new and updated projects get the release as soon as npm lists it. Only:
 
 - If the release changes what a chart project needs (the example chart, embed routes, `vite.config.ts`, conventions in the chart `AGENTS.md` or the `mozaic-chart` skill, a new recipe the skill should name), port it into maia's `template/{% if charts == 'mozaic' %}charts{% endif %}/` and `.claude/skills/mozaic-chart/`.
-- Then release maia with its own `release-template` skill (`../maia/.claude/skills/release-template/SKILL.md`), which also covers generating a project and building its `charts/` before tagging. A release with no template changes needs no maia release.
+- Then release maia with its own `release-template` skill (`../maia/.agents/skills/release-template/SKILL.md`), which also covers generating a project and building its `charts/` before tagging. A release with no template changes needs no maia release.
 
 If `../maia` has uncommitted work that isn't yours, don't commit it: ask, or work in a separate `git worktree`.
 

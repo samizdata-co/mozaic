@@ -23,7 +23,7 @@ charts/src/lib/theme.ts             the house style (the outlet's brand, or moza
 charts/src/lib/brands/<outlet>/     copy of the outlet's brand theme and logo; updated by copier update
 charts/src/routes/                  preview page, embed pages, manifest.json, embed.js (generic)
 charts/mozaic.config.ts             project, locales, baseUrl
-charts/AGENTS.md, .claude/skills/   instructions for AI agents
+charts/AGENTS.md, .agents/skills/   instructions for AI agents
 .github/workflows/charts.yml        deploy charts/ to GitHub Pages
 ```
 

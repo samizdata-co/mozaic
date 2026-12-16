@@ -40,7 +40,7 @@ The docs app resolves `@samizdata/mozaic` to the library source through a `mozai
 2. `pnpm release` bumps the version and writes the CHANGELOG; commit it as `Release X.Y.Z`.
 3. `pnpm release:publish` publishes to npm and tags the release; push `main` and the tag.
 
-The repository's `release` skill (`.claude/skills/release/SKILL.md`) has the full steps.
+The repository's `release` skill (`.agents/skills/release/SKILL.md`) has the full steps.
 
 ## Decisions
 
