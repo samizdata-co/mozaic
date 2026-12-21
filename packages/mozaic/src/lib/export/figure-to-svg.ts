@@ -5,7 +5,9 @@
  *
  * - SVG layers are copied with computed styles inlined (no CSS needed).
  * - HTML text becomes SVG `<text>`, one element per rendered line, so it
- *   stays editable in Illustrator or Inkscape.
+ *   stays editable in Illustrator or Inkscape. A line's words flow as text
+ *   from where the browser aligned it, not one positioned run per word, so a
+ *   fallback font (where the web font is missing) keeps its own spacing.
  * - Elements with a background colour (legend swatches) become rectangles.
  * - Interactive-only parts (tooltips, buttons, data tables) are left out, and the image ends above the
  *   controls under the chart.
@@ -102,31 +104,58 @@ function inlineSvg(svg: SVGSVGElement, x: number, y: number, width: number, heig
 	return new XMLSerializer().serializeToString(clone);
 }
 
-function textLines(node: Text, origin: DOMRect): string[] {
+/** One rendered line of a block of text: runs of words in the same style, in order. */
+interface TextLine {
+	top: number;
+	bottom: number;
+	left: number;
+	right: number;
+	fontSize: number;
+	anchor: 'start' | 'middle' | 'end';
+	runs: { attrs: string; text: string }[];
+	/** The text so far ended in white space, so the next run starts with a space. */
+	space: boolean;
+}
+
+/** Lines of text by block and rounded top, and the line each block's text last reached. */
+interface TextState {
+	lines: Map<Element, Map<number, TextLine>>;
+	current: Map<Element, TextLine>;
+}
+
+/** The box text flows in: the nearest ancestor that isn't an inline element. */
+function textBlock(el: Element): Element {
+	let block = el;
+	while (block.parentElement && ['inline', 'contents'].includes(getComputedStyle(block).display))
+		block = block.parentElement;
+	return block;
+}
+
+/**
+ * Adds a text node's words to the lines of its block. Words in one style on one line become one run; a run
+ * starts with a space where the text had one before it.
+ */
+function addTextLines(node: Text, state: TextState): void {
 	const parent = node.parentElement;
-	if (!parent || !node.data.trim()) return [];
+	if (!parent) return;
+	const block = textBlock(parent);
+	if (!node.data.trim()) {
+		// White space between inline elements: a space before the next run.
+		const line = state.current.get(block);
+		if (line && node.data) line.space = true;
+		return;
+	}
 	const cs = getComputedStyle(parent);
 	const fontSize = parseFloat(cs.fontSize);
 	const transform = cs.textTransform;
-	const range = document.createRange();
-	const lines = new Map<number, { top: number; bottom: number; words: { x: number; text: string }[] }>();
-
-	const re = /\S+/g;
-	let match: RegExpExecArray | null;
-	while ((match = re.exec(node.data))) {
-		range.setStart(node, match.index);
-		range.setEnd(node, match.index + match[0].length);
-		const rect = range.getClientRects()[0];
-		if (!rect || rect.width === 0) continue;
-		const key = Math.round(rect.top);
-		const line = lines.get(key) ?? { top: rect.top, bottom: rect.bottom, words: [] };
-		let text = match[0];
-		if (transform === 'uppercase') text = text.toUpperCase();
-		else if (transform === 'lowercase') text = text.toLowerCase();
-		line.words.push({ x: rect.left - origin.left, text });
-		lines.set(key, line);
-	}
-
+	const align = getComputedStyle(block).textAlign;
+	const rtl = cs.direction === 'rtl';
+	const anchor =
+		align === 'center'
+			? 'middle'
+			: align === 'right' || (align === 'end' && !rtl) || (align === 'start' && rtl)
+				? 'end'
+				: 'start';
 	const attrs = [
 		`font-family="${escapeXml(cs.fontFamily)}"`,
 		`font-size="${fontSize}"`,
@@ -137,15 +166,72 @@ function textLines(node: Text, origin: DOMRect): string[] {
 	]
 		.filter(Boolean)
 		.join(' ');
+	const blockLines = state.lines.get(block) ?? new Map<number, TextLine>();
+	state.lines.set(block, blockLines);
 
-	return [...lines.values()].map((line) => {
-		// Baseline from the line box: centred glyphs, ~0.2em descent.
-		const baseline = line.bottom - (line.bottom - line.top - fontSize) / 2 - fontSize * 0.2 - origin.top;
-		const spans = line.words
-			.map((w) => `<tspan x="${w.x.toFixed(2)}" y="${baseline.toFixed(2)}">${escapeXml(w.text)}</tspan>`)
-			.join('');
-		return `<text ${attrs} xml:space="preserve">${spans}</text>`;
-	});
+	const range = document.createRange();
+	const re = /\S+/g;
+	let match: RegExpExecArray | null;
+	let last: TextLine['runs'][number] | null = null;
+	while ((match = re.exec(node.data))) {
+		range.setStart(node, match.index);
+		range.setEnd(node, match.index + match[0].length);
+		const rect = range.getClientRects()[0];
+		if (!rect || rect.width === 0) continue;
+		const key = Math.round(rect.top);
+		let line = blockLines.get(key);
+		if (!line) {
+			line = {
+				top: rect.top,
+				bottom: rect.bottom,
+				left: rect.left,
+				right: rect.right,
+				fontSize,
+				anchor,
+				runs: [],
+				space: false
+			};
+			blockLines.set(key, line);
+		}
+		let text = match[0];
+		if (transform === 'uppercase') text = text.toUpperCase();
+		else if (transform === 'lowercase') text = text.toLowerCase();
+		const run = line.runs[line.runs.length - 1];
+		if (run && run === last) run.text += ' ' + text;
+		else {
+			// A space before the run, unless it starts the line.
+			const spaced = line.runs.length > 0 && (line.space || /\s/.test(node.data[match.index - 1] ?? ''));
+			last = { attrs, text: (spaced ? ' ' : '') + text };
+			line.runs.push(last);
+		}
+		line.space = /\s/.test(node.data[match.index + match[0].length] ?? '');
+		state.current.set(block, line);
+		line.left = Math.min(line.left, rect.left);
+		line.right = Math.max(line.right, rect.right);
+		line.fontSize = Math.max(line.fontSize, fontSize);
+	}
+}
+
+/**
+ * SVG `<text>` for each line: one element per line, its runs as `<tspan>`s that follow each other, anchored where
+ * the browser aligned the line. Where the web font is missing (a printer's machine, an SVG renderer), the fallback
+ * font then keeps its own word spacing and only the line's free end moves, instead of words piling up.
+ */
+function textElements(state: TextState, origin: DOMRect): string[] {
+	const out: string[] = [];
+	for (const blockLines of state.lines.values()) {
+		for (const line of blockLines.values()) {
+			// Baseline from the line box: centred glyphs, ~0.2em descent.
+			const baseline = line.bottom - (line.bottom - line.top - line.fontSize) / 2 - line.fontSize * 0.2 - origin.top;
+			const x =
+				(line.anchor === 'middle' ? (line.left + line.right) / 2 : line.anchor === 'end' ? line.right : line.left) -
+				origin.left;
+			const anchor = line.anchor === 'start' ? '' : ` text-anchor="${line.anchor}"`;
+			const runs = line.runs.map((r) => `<tspan ${r.attrs}>${escapeXml(r.text)}</tspan>`).join('');
+			out.push(`<text x="${x.toFixed(2)}" y="${baseline.toFixed(2)}"${anchor} xml:space="preserve">${runs}</text>`);
+		}
+	}
+	return out;
 }
 
 export interface SvgOptions {
@@ -193,12 +279,14 @@ export function figureToSvg(figure: HTMLElement, options: SvgOptions = {}): stri
 	}
 
 	// HTML text.
+	const text: TextState = { lines: new Map(), current: new Map() };
 	const walker = document.createTreeWalker(figure, NodeFilter.SHOW_TEXT);
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 		const parent = node.parentElement;
 		if (!parent || parent.closest('svg') || hidden(parent)) continue;
-		parts.push(...textLines(node as Text, origin));
+		addTextLines(node as Text, text);
 	}
+	parts.push(...textElements(text, origin));
 
 	const [w, h] = [width + 2 * pad, height + 2 * pad];
 	const body = pad ? `<g transform="translate(${pad} ${pad})">${parts.join('')}</g>` : parts.join('');
