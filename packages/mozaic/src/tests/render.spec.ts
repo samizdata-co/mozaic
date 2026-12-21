@@ -295,6 +295,14 @@ describe('compound marks', () => {
 		expect(opacity.filter((o) => o !== '1')).toHaveLength(34);
 	});
 
+	it('waffle: draws each unit as the symbol, in cells of its proportions', () => {
+		const icons = renderDocument(CompoundFixture, { kind: 'waffle-person' }).$$('path.mz-waffle-square');
+		expect(icons).toHaveLength(40);
+		// 20 columns across 400 px: 20 px cells, 44 px tall for the 10 × 22 person; the second row starts one cell lower.
+		const ys = icons.map((p) => Number(/translate\([^,]+,([^)]+)\)/.exec(p.getAttribute('transform') ?? '')?.[1]));
+		expect(ys[20] - ys[0]).toBeCloseTo(44);
+	});
+
 	it('waffle: fills from the bottom row with origin="bottom"', () => {
 		const rects = (kind: 'waffle' | 'waffle-bottom') =>
 			renderDocument(CompoundFixture, { kind }).$$('.mz-waffle-square');

@@ -11,6 +11,7 @@ export { default as Voronoi } from './Voronoi.svelte';
 export { default as LineEndLabels } from './LineEndLabels.svelte';
 export { default as Treemap } from './Treemap.svelte';
 export { default as Waffle } from './Waffle.svelte';
+export { symbols, type WaffleSymbol } from './symbols.js';
 export { default as Dumbbell } from './Dumbbell.svelte';
 export { default as Arrows } from './Arrows.svelte';
 export { default as Slope } from './Slope.svelte';

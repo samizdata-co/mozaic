@@ -103,7 +103,7 @@ Use the snippet form when chart code needs pixel positions, e.g. for a tooltip:
 Marks take `data` and accessors. Accessors can be functions `(d, i) => value` or constants. Common props: `fill`, `opacity`, `title` (an SVG tooltip for screen readers), and `onpointerenter` / `onpointerleave` / `onclick`, which receive the datum.
 
 - Basic: `Bars` (horizontal or vertical from the scales; stacked with `base`, grouped with `group`), `Line`, `Area`, `Points`, `Rects`, `Arcs`, `Text`, `Rules`, `GeoPath`, `Voronoi` (hover cells).
-- Compound: `LineEndLabels`, `Treemap`, `Waffle`, `Dumbbell`, `Arrows`, `Slope`, `Beeswarm`.
+- Compound: `LineEndLabels`, `Treemap`, `Waffle` (squares, or icons with `symbol={symbols.person}`), `Dumbbell`, `Arrows`, `Slope`, `Beeswarm`.
 
 When no mark fits, write SVG directly with `usePlot()`. See [Writing marks](../writing-marks/).
 

@@ -2,13 +2,14 @@
 	import { scaleBand, scaleLinear } from 'd3-scale';
 	import { Chart } from '../../lib/frame/index.js';
 	import { Plot, Svg } from '../../lib/core/index.js';
-	import { Arcs, Arrows, Beeswarm, Dumbbell, Slope, Treemap, Waffle } from '../../lib/marks/index.js';
+	import { Arcs, Arrows, Beeswarm, Dumbbell, Slope, Treemap, Waffle, symbols } from '../../lib/marks/index.js';
 
 	let {
 		kind,
 		active = null
 	}: {
-		kind: 'treemap' | 'waffle' | 'waffle-bottom' | 'dumbbell' | 'arrows' | 'slope' | 'beeswarm' | 'arcs';
+		kind:
+			'treemap' | 'waffle' | 'waffle-bottom' | 'waffle-person' | 'dumbbell' | 'arrows' | 'slope' | 'beeswarm' | 'arcs';
 		active?: number | null;
 	} = $props();
 
@@ -54,6 +55,8 @@
 					<Treemap data={items} value={(d) => d.a} group={(d) => d.group} label={(d) => d.name} />
 				{:else if kind === 'waffle'}
 					<Waffle data={items} value={(d) => d.a} total={40} {active} />
+				{:else if kind === 'waffle-person'}
+					<Waffle data={items} value={(d) => d.a} total={40} columns={20} symbol={symbols.person} />
 				{:else if kind === 'waffle-bottom'}
 					<Waffle data={items} value={(d) => d.a} total={40} origin="bottom" />
 				{:else}
