@@ -1,5 +1,15 @@
 # @samizdata/mozaic
 
+## 0.24.0
+
+### Minor Changes
+
+- 1ae16e3: `Waffle` takes a `symbol` to draw each unit as a shape instead of a square, in cells of the shape's proportions: a unit chart (isotype). `symbols.person`, a standing figure, is the first ready-made shape; any SVG path in a `width` × `height` box works. Highlighting, `origin`, `gap` and tooltips work as with squares.
+
+### Patch Changes
+
+- 3b48555: SVG exports write each line of header and footer text as one `<text>` that flows from where the browser aligned it (its inline runs, such as a bold "Note:" or a linked source, as `<tspan>`s), instead of one positioned `<tspan>` per word. Where the web font is missing (an SVG renderer, a print designer's machine), the fallback font keeps its own word spacing instead of piling words on top of each other.
+
 ## 0.23.0
 
 ### Minor Changes
